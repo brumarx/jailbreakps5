@@ -1,11 +1,9 @@
 # ElNino autoloader — autoload.txt (ordem segura, PS5 14.23)
 # Formato: 1 payload por linha; !NNNN = pausa em ms; linhas com # sao comentario.
+# SO kstuff + shadowmount no automatico, pra NAO sobrecarregar o console.
 # nexHEN FICA DE FORA de proposito (costuma dar kernel panic).
-# kstuff primeiro (demora a carregar); shadowmount depois; utilitarios no fim.
+# kstuff demora a carregar: precisa de >= 40s ANTES de abrir o shadowmount.
+# Os demais (ps5upload, web-file-mgr, etc.) carregue NA MAO quando precisar.
 kstuff-ng-fastrace.elf
-!15000
+!40000
 shadowmountplus.elf
-!3000
-ps5upload-14.0.2.elf
-!2000
-web-file-mgr-v1.18.elf
