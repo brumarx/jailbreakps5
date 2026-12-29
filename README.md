@@ -1,6 +1,6 @@
 # jailbreakps5
 
-Setup **automático** de jailbreak de PS5 (firmware **14.23**, chain **ElNino** + **nexHEN**) hospedado num **Raspberry Pi** na rede local. Liga o PS5, abre o Guia do usuário, e o resto acontece sozinho: exploit → nexHEN → payloads na ordem certa → lojas/emuladores.
+Setup **automático** de jailbreak de PS5 (firmware **14.23**, chain **ElNino**) hospedado num **Raspberry Pi** (ou qualquer Linux/Windows) na rede local. A chain instala o **autoloader ElNino** (ícone na tela inicial) e os payloads sobem na ordem certa: **kstuff → ShadowMount+**.
 
 > ⚠️ Uso legítimo: homebrew, emuladores e backups dos **seus próprios** jogos. Não cobre pirataria.
 
@@ -17,6 +17,17 @@ Depois distribua: payloads → `PAYLOADS/` e `elnino/payloads/`, emuladores → 
 
 Passo a passo, portas, ordem de payloads e troubleshooting: **[`jailbreak-ps5-14.23.md`](jailbreak-ps5-14.23.md)**.
 
+## 🔁 Caminho recomendado + aprendizados (dez/2026)
+
+Depois de testar no hardware real, os pontos que mais importam:
+
+- **Instale o autoloader primeiro.** A chain carrega o **`eymenhuda-elninoautoloader`**, que cacheia o exploit no console e cria um **ícone "ElNino" na tela inicial**. Depois de instalado + 1 reboot, o re-jailbreak é só **abrir o ícone** — offline, sem Guia do usuário, sem depender do Pi.
+- **Evite o nexHEN.** Ele costuma dar **kernel panic** (reinícios aleatórios do console). Por isso a chain passou a instalar o **autoloader no lugar do nexHEN**.
+- **No automático, só `kstuff` + `ShadowMount+`.** No `autoload.txt` deixe apenas esses dois (os importantes), pra não sobrecarregar; o resto (`ps5upload`, `web-file-mgr`…) carregue **na mão** quando precisar.
+- **kstuff precisa de tempo:** espere **≥ 40 s** depois do kstuff **antes** de abrir o ShadowMount (ele demora a carregar; o ShadowMount só inicia os serviços quando o kstuff está `ready`).
+
+Config pronta em **[`elnino/autoload.txt`](elnino/autoload.txt)**.
+
 ## 📂 Estrutura de pastas
 
 ```
@@ -30,10 +41,11 @@ jailbreakps5/
 ├── LOJAS/                           (binários via gofile) → enviados ao /data do PS5
 └── elnino/
     ├── index.html · styles.css · src/   página/chain do exploit (servida ao PS5)
+    ├── autoload.txt                     ordem do autoloader (kstuff 40s → ShadowMount)
     ├── certs/localhost.pem              cert TLS (gerado pelo install; NÃO versionado)
     ├── payloads/                        .elf servidos ao PS5 (via gofile):
-    │     nexHEN-PS5.elf · shadowmountplus.elf · ps5upload-14.0.2.elf
-    │     web-file-mgr-v1.18.elf · kstuff-ng-fastrace.elf
+    │     eymenhuda-elninoautoloader.elf · kstuff-ng-fastrace.elf
+    │     shadowmountplus.elf · ps5upload-14.0.2.elf · web-file-mgr-v1.18.elf
     ├── systemd/elnino.service           template do serviço
     └── tools/
         ├── elnino-all.sh                lançador (1 serviço = tudo)
