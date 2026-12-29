@@ -1,0 +1,64 @@
+# ==========================================================================
+# jailbreakps5 — só scripts, configs, serviços e docs vão pro repositório.
+# Os binários/arquivos pesados NÃO entram: baixe em
+#   https://gofile.io/d/aqTwDvcS
+# ==========================================================================
+
+# --- Binários / payloads / imagens (via gofile) ---
+*.elf
+*.bin
+*.self
+*.prx
+*.sprx
+*.pkg
+*.pup
+*.exfat
+*.ffpfsc
+*.ffpkg
+*.dds
+*.ttf
+*.otf
+*.huifont
+*.at9
+*.wav
+*.ogg
+*.mp3
+*.m3d
+*.zst
+*.fgw
+*.cc0
+# variantes em maiúsculas (git é case-sensitive)
+*.PUP
+*.ELF
+*.BIN
+*.PRX
+*.DDS
+*.PNG
+*.EXFAT
+*.FFPFSC
+*.TTF
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.ico
+*.crt
+
+# --- Segredos / certificados / locais ---
+certs/
+**/certs/
+*.pem
+*.key
+*.p12
+*.pfx
+
+# --- Logs / caches / runtime ---
+*.log
+__pycache__/
+*.pyc
+**/repo_cache_*
+**/repo_icons_*
+
+# --- OS ---
+.DS_Store
+Thumbs.db

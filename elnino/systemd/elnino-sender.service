@@ -1,0 +1,13 @@
+[Unit]
+Description=ElNino PS5 ordered payload sender (nexHEN loader on :9021)
+After=elnino-host.service elnino-payloads.service
+Wants=elnino-host.service elnino-payloads.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/env bash /home/brmx/ps5/elnino/tools/send-payloads.sh
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

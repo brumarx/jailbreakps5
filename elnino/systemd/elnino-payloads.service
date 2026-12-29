@@ -1,0 +1,13 @@
+[Unit]
+Description=ElNino PS5 payload file server (plain HTTP :8080)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/node /home/brmx/ps5/elnino/tools/serve-payloads.js --ip 192.168.1.70 --port 8080 --root /home/brmx/ps5/elnino/payloads
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
