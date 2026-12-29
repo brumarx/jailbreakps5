@@ -149,17 +149,16 @@ async function main() {
     // bytes, so the ELF is corrupt/truncated. raw.githubusercontent.com serves
     // it raw: application/octet-stream, real Content-Length, no gzip, 200 direct
     // (no redirect). Change the owner/repo/branch here if you fork or rename.
-    // Local-host setup: the chain's elfldr fetches nexHEN from THIS host (the
-    // Raspberry Pi) over plain HTTP on :8080 — no internet, no gzip, no cert.
-    // location.hostname is whatever served this page (the hijacked
-    // manuals.playstation.net, which the Pi's DNS resolves back to the Pi), so
-    // this stays correct even if the Pi's IP changes. nexHEN then brings up its
-    // resident ELF loader on the LAN (PS5:9021); the Pi's sender service pushes
-    // the remaining payloads in a safe order from there.
-    const pmUrl = 'http://' + location.hostname + ':8080/nexHEN-PS5.elf';
+    // Instala o ElNino autoloader (eymenhuda) a partir DESTE host (o Pi) via
+    // HTTP :8080. Ele cacheia o exploit no console e cria um icone "ElNino" na
+    // home, pra re-jailbreak offline, sem Guia do usuario. Evitamos o nexHEN
+    // aqui de proposito: ele costuma dar kernel panic. Depois de instalado + 1
+    // reboot, os payloads (kstuff -> shadowmount -> resto) sobem pelo
+    // autoload.txt do proprio autoloader, no console.
+    const pmUrl = 'http://' + location.hostname + ':8080/eymenhuda-elninoautoloader.elf';
     const dest = 'http://127.0.0.1:9021/?uri=' + encodeURIComponent(pmUrl);
     logger.info('');
-    logger.info('=== Jailbreak complete — loading nexHEN now… ===');
+    logger.info('=== Jailbreak complete — instalando o ElNino autoloader (icone na home)… ===');
     logger.info(`via elfldr: ${dest}`);
     setTimeout(() => { try { window.location.href = dest; } catch (e) {} }, 3000);
   } catch (e) {

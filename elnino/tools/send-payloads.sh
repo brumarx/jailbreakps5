@@ -13,15 +13,16 @@ DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../payloads" && pwd)"
 
 # Ordered sequence: "file:delay_after_ms".
 #  - nexHEN itself is loaded by the ElNino page (not here).
-#  - shadowmount before kstuff (per ShadowMount+ README).
-#  - file utilities next; they do not depend on kstuff.
-#  - kstuff LAST: it briefly restarts the ELF loader, so nothing is sent after.
-#  - exactly ONE kstuff, ever.
+#  - kstuff-ng-fastrace FIRST, com espera longa: demora a carregar, e o
+#    shadowmount so inicia os servicos quando o kstuff esta "ready".
+#  - shadowmountplus depois do kstuff.
+#  - utilitarios por ultimo, sem preocupacao de ordem.
+#  - exactly ONE kstuff, ever (dois = kernel panic).
 SEQ=(
+  "kstuff-ng-fastrace.elf:15000"
   "shadowmountplus.elf:3000"
   "ps5upload-14.0.2.elf:2000"
-  "web-file-mgr-v1.18.elf:2000"
-  "kstuff-ng-fastrace.elf:0"
+  "web-file-mgr-v1.18.elf:0"
 )
 
 SETTLE_AFTER_NEXHEN=5   # seconds to let nexHEN settle before first send

@@ -13,12 +13,14 @@ const SUBNET = process.env.ELNINO_SUBNET || IP.split('.').slice(0, 3).join('.');
 const DIR = process.env.ELNINO_PAYLOADS_DIR || path.join(__dirname, '..', 'payloads');
 const DRY = process.argv.includes('--dry-run');
 
-// arquivo:delay_depois_ms — kstuff por último (reinicia o loader)
+// ordem: kstuff primeiro (espera longa, demora a carregar) -> shadowmount -> resto.
+// nexHEN NAO entra (costuma dar kernel panic). ESTE sender e so fallback: no fluxo
+// normal os payloads sobem pelo autoload.txt do autoloader, no proprio console.
 const SEQ = [
+  ['kstuff-ng-fastrace.elf', 15000],
   ['shadowmountplus.elf', 3000],
   ['ps5upload-14.0.2.elf', 2000],
-  ['web-file-mgr-v1.18.elf', 2000],
-  ['kstuff-ng-fastrace.elf', 0],
+  ['web-file-mgr-v1.18.elf', 0],
 ];
 const SETTLE = 5000, RETRIES = 8, RETRY_WAIT = 3000, POST_SETTLE = 60000, OFFLINE_CONFIRM = 30000;
 
