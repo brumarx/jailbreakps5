@@ -22,6 +22,7 @@ Passo a passo, portas, ordem de payloads e troubleshooting: **[`jailbreak-ps5-14
 ```
 jailbreakps5/
 ├── install.sh                      instalador (Linux/Pi) — faz tudo
+├── windows/                        hospedar no Windows: start.bat + README-windows.md
 ├── README.md
 ├── jailbreak-ps5-14.23.md          guia completo
 ├── PAYLOADS/                        (binários via gofile)
@@ -104,6 +105,12 @@ journalctl -u elnino -f           # acompanhar tudo num log só
 **5. No PS5**: `Configurações → Rede → Configurar conexão → Avançado → DNS Manual → Primário = IP do host` (secundário vazio). Depois abra **`Configurações → Guia do usuário`** e espere — a chain roda sozinha. Se falhar, reabra o Guia (o ElNino é instável, 2–5 tentativas é normal).
 
 > ⚠️ Não atualize o firmware. O jailbreak é soft: cai a cada desligamento/rest mode — basta reabrir o Guia do usuário para refazer. Os serviços do host sobem sozinhos no boot.
+
+## 🪟 Rodar no Windows (sem Pi/Linux)
+
+Dá pra hospedar tudo no próprio PC Windows — o núcleo é Node (multiplataforma) e o envio/seeder foram portados pra Node puro (`tools/elnino-all.js`, `sender.js`, `seeder.js`, sem dependências). Em vez de systemd, usa-se o `windows\start.bat` (rodado **como Administrador**).
+
+Passo a passo completo: **[`windows/README-windows.md`](windows/README-windows.md)** — resumo: instale Node, gere o cert com openssl, baixe os binários (gofile), ajuste o IP no `start.bat` e rode como admin; no PS5 aponte o DNS pro IP do PC.
 
 ## Créditos
 
