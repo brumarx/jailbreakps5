@@ -19,28 +19,51 @@ Passo a passo, portas, ordem de payloads e troubleshooting: **[`jailbreak-ps5-14
 
 ## ⚙️ Como funciona (Raspberry Pi)
 
-Quatro serviços systemd (em `elnino/systemd/`):
+**Um** serviço systemd (`elnino.service`) — o lançador `tools/elnino-all.sh` sobe 4 componentes juntos; se um cair, o systemd reinicia tudo:
 
-| Serviço | Função |
+| Componente | Função |
 |---|---|
-| `elnino-host` | DNS (sequestra `manuals.playstation` → Pi, bloqueia Sony/PSN) + página do exploit em HTTPS (`tools/host.js`) |
-| `elnino-payloads` | Servidor HTTP dos payloads na :8080 (`tools/serve-payloads.js`) |
-| `elnino-sender` | Envia os payloads na ordem segura, com delays anti-kernel-panic (`tools/send-payloads.sh`) |
-| `elnino-stores` | Copia lojas/imagens pro `/data` do PS5 via FTP, uma vez (`tools/seed-stores*`) |
+| `tools/host.js` | DNS (sequestra `manuals.playstation` → host, bloqueia Sony/PSN) + página do exploit em HTTPS (:443) |
+| `tools/serve-payloads.js` | Servidor HTTP dos payloads na :8080 |
+| `tools/send-payloads.sh` | Envia os payloads na ordem segura, com delays anti-kernel-panic (loader :9021) |
+| `tools/seed-stores-loop.sh` | Copia lojas/imagens pro `/data` do PS5 via FTP (:2121), uma vez por boot |
 
-### Instalação dos serviços
+## 🚀 Setup do zero (para quem clona)
 
-Ajuste o IP do Pi/roteador nos `.service` se precisar, então:
+Precisa de um host Linux na mesma rede do PS5 (ex.: Raspberry Pi) com **Node.js** e **openssl**.
 
+**1. Clonar e baixar os binários**
 ```bash
-sudo cp elnino/systemd/*.service /etc/systemd/system/
-sudo systemctl daemon-reload
-sudo systemctl enable --now elnino-host elnino-payloads elnino-sender elnino-stores
+git clone https://github.com/brumarx/jailbreakps5.git
+cd jailbreakps5
+```
+Baixe os binários em **https://gofile.io/d/aqTwDvcS** e coloque:
+`elnino/payloads/*.elf`, e também `PAYLOADS/`, `EMULADORES/`, `LOJAS/`.
+
+**2. Gerar o certificado TLS** (não vem no repo):
+```bash
+mkdir -p elnino/certs
+openssl req -x509 -newkey rsa:2048 -nodes -days 3650 \
+  -keyout /tmp/k.pem -out /tmp/c.pem -subj "/CN=manuals.playstation.net"
+cat /tmp/k.pem /tmp/c.pem > elnino/certs/localhost.pem && rm /tmp/k.pem /tmp/c.pem
 ```
 
-No PS5: `Configurações → Rede → Configurar conexão → Avançado → DNS Manual → Primário = IP do Pi`, depois abra o **Guia do usuário**.
+**3. Ajustar o IP** no `elnino/systemd/elnino.service`:
+- `Environment=ELNINO_IP=` → IP do seu host na LAN · `ELNINO_UPSTREAM=` → IP do roteador.
+- A sub-rede e a pasta das lojas são derivadas do IP/caminho automaticamente — não precisa editar os scripts. Caminho de clone diferente de `/home/brmx/ps5`? Ajuste o `WorkingDirectory` e o `ExecStart`.
 
-> O cert TLS (`elnino/certs/`) e os binários não estão versionados. Gere o seu cert e baixe os binários pelo link acima.
+**4. Instalar e subir o serviço** (um só):
+```bash
+sudo cp elnino/systemd/elnino.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now elnino
+systemctl is-active elnino        # "active"
+journalctl -u elnino -f           # acompanhar tudo num log só
+```
+
+**5. No PS5**: `Configurações → Rede → Configurar conexão → Avançado → DNS Manual → Primário = IP do host` (secundário vazio). Depois abra **`Configurações → Guia do usuário`** e espere — a chain roda sozinha. Se falhar, reabra o Guia (o ElNino é instável, 2–5 tentativas é normal).
+
+> ⚠️ Não atualize o firmware. O jailbreak é soft: cai a cada desligamento/rest mode — basta reabrir o Guia do usuário para refazer. Os serviços do host sobem sozinhos no boot.
 
 ## Créditos
 

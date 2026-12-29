@@ -1,0 +1,18 @@
+[Unit]
+Description=ElNino PS5 — tudo-em-um (DNS/HTTPS + payloads + sender + lojas)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/brmx/ps5/elnino
+# Ajuste o IP do host e do roteador aqui (ou via Environment):
+Environment=ELNINO_IP=192.168.1.70
+Environment=ELNINO_UPSTREAM=192.168.1.1
+ExecStart=/usr/bin/env bash /home/brmx/ps5/elnino/tools/elnino-all.sh
+Restart=always
+RestartSec=3
+KillMode=mixed
+
+[Install]
+WantedBy=multi-user.target
