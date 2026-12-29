@@ -62,3 +62,6 @@ __pycache__/
 # --- OS ---
 .DS_Store
 Thumbs.db
+
+# interruptor de estabilidade (local, não versionar)
+elnino/.send-disabled

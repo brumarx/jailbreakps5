@@ -80,11 +80,15 @@ async function main() {
     log(`PS5 em ${ip} — settle ${SETTLE / 1000}s`);
     await sleep(SETTLE);
 
-    for (const [file, delay] of SEQ) {
-      await sendOne(ip, file);
-      if (delay > 0) await sleep(delay);
+    if (fs.existsSync(path.join(DIR, '..', '.send-disabled'))) {
+      log('ENVIO DESLIGADO (.send-disabled existe): só nexHEN (teste de estabilidade)');
+    } else {
+      for (const [file, delay] of SEQ) {
+        await sendOne(ip, file);
+        if (delay > 0) await sleep(delay);
+      }
+      log(`sequência completa para ${ip}`);
     }
-    log(`sequência completa para ${ip}`);
     if (DRY) return;
 
     await sleep(POST_SETTLE);

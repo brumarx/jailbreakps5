@@ -77,15 +77,19 @@ while true; do
   log "PS5 loader found at $ip — settling ${SETTLE_AFTER_NEXHEN}s"
   sleep "$SETTLE_AFTER_NEXHEN"
 
-  for item in "${SEQ[@]}"; do
-    f="${item%%:*}"
-    d="${item##*:}"
-    send_one "$ip" "$f"
-    if [ "$d" -gt 0 ] 2>/dev/null; then
-      sleep "$(awk "BEGIN{printf \"%.1f\", $d/1000}")"
-    fi
-  done
-  log "sequence complete for $ip"
+  if [ -f "$DIR/../.send-disabled" ]; then
+    log "ENVIO DESLIGADO (.send-disabled existe): deixando só o nexHEN (teste de estabilidade)"
+  else
+    for item in "${SEQ[@]}"; do
+      f="${item%%:*}"
+      d="${item##*:}"
+      send_one "$ip" "$f"
+      if [ "$d" -gt 0 ] 2>/dev/null; then
+        sleep "$(awk "BEGIN{printf \"%.1f\", $d/1000}")"
+      fi
+    done
+    log "sequence complete for $ip"
+  fi
 
   log "post-sequence settle ${POST_SEQ_SETTLE}s (loader restart window)"
   sleep "$POST_SEQ_SETTLE"
