@@ -17,6 +17,34 @@ Depois distribua: payloads → `PAYLOADS/` e `elnino/payloads/`, emuladores → 
 
 Passo a passo, portas, ordem de payloads e troubleshooting: **[`jailbreak-ps5-14.23.md`](jailbreak-ps5-14.23.md)**.
 
+## 📂 Estrutura de pastas
+
+```
+jailbreakps5/
+├── install.sh                      instalador (Linux/Pi) — faz tudo
+├── README.md
+├── jailbreak-ps5-14.23.md          guia completo
+├── PAYLOADS/                        (binários via gofile)
+├── EMULADORES/                      (binários via gofile)
+├── LOJAS/                           (binários via gofile) → enviados ao /data do PS5
+└── elnino/
+    ├── index.html · styles.css · src/   página/chain do exploit (servida ao PS5)
+    ├── certs/localhost.pem              cert TLS (gerado pelo install; NÃO versionado)
+    ├── payloads/                        .elf servidos ao PS5 (via gofile):
+    │     nexHEN-PS5.elf · shadowmountplus.elf · ps5upload-14.0.2.elf
+    │     web-file-mgr-v1.18.elf · kstuff-ng-fastrace.elf
+    ├── systemd/elnino.service           template do serviço
+    └── tools/
+        ├── elnino-all.sh                lançador (1 serviço = tudo)
+        ├── host.js                      DNS + HTTPS
+        ├── serve-payloads.js            HTTP :8080
+        ├── send-payloads.sh             envio ordenado (:9021)
+        ├── seed-stores.py               cópia FTP das lojas
+        └── seed-stores-loop.sh
+```
+
+> Pastas de binários entram no git **vazias** (só metadados). Baixe o conteúdo pelo link do gofile.
+
 ## ⚙️ Como funciona (Raspberry Pi)
 
 **Um** serviço systemd (`elnino.service`) — o lançador `tools/elnino-all.sh` sobe 4 componentes juntos; se um cair, o systemd reinicia tudo:
@@ -31,6 +59,18 @@ Passo a passo, portas, ordem de payloads e troubleshooting: **[`jailbreak-ps5-14
 ## 🚀 Setup do zero (para quem clona)
 
 Precisa de um host Linux na mesma rede do PS5 (ex.: Raspberry Pi) com **Node.js** e **openssl**.
+
+### ⚡ Forma rápida (recomendada)
+```bash
+git clone https://github.com/brumarx/jailbreakps5.git
+cd jailbreakps5
+# baixe os binários do gofile e coloque em elnino/payloads/, PAYLOADS/, EMULADORES/, LOJAS/
+./install.sh                 # auto-detecta IP/roteador, gera cert, instala o serviço
+# ou: ./install.sh --ip 192.168.1.70 --upstream 192.168.1.1
+```
+Depois é só o passo **5** (DNS no PS5). Os passos abaixo são o equivalente manual.
+
+### Manual
 
 **1. Clonar e baixar os binários**
 ```bash
