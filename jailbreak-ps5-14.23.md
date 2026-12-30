@@ -74,9 +74,9 @@ Tecnicamente: payload = um arquivo **`.elf`** que você envia pro PS5 pela rede.
 ### Como o payload chega no console
 Pela **rede local** (PC e PS5 no mesmo Wi-Fi/roteador). Três possibilidades, da mais fácil pra mais manual:
 
-1. **Botão na própria página do exploit** — muitos hosts (e o **ElNino autoloader**) já têm "Send payload" / enviam o enabler automaticamente após o kernel. Clica e pronto. ← mais fácil.
-2. **Ferramenta no PC** — um "payload sender" (GUI) ou linha de comando. Você digita o **IP do PS5** e a **porta** e envia o `.elf`.
-3. **FTP / app loader** — depois que o HEN (nexHEN/etaHEN) está rodando, ele mesmo abre FTP e um app loader, e os *próximos* homebrews vão por ali.
+1. **O autoloader / a página do exploit** — o **ElNino autoloader** já carrega os payloads que você configurou (do cache, no `9021` local). ← é o caminho recomendado.
+2. **USB + Payload Manager** — você põe os `.elf` na raiz de um pendrive exFAT e o Payload Manager da tela instala (ver passo 6). Não depende de rede.
+3. **`web-file-mgr` / `ps5upload`** — depois de carregados (na mão), eles abrem uma UI na rede (`:8888` / `:9120`) pra você enviar arquivos e instalar `.pkg` do PC/celular.
 
 ### ⚠️ A porta do elfldr: 9021 (e por que não se usa `nc` da rede)
 - Depois que o kernel abre, a chain deixa rodando um **elfldr** escutando em **127.0.0.1:9021** — **só localhost**, dentro do próprio PS5. Quem carrega os payloads é a **página do exploit / o autoloader**, que roda no navegador do PS5 e faz `fetch` de cada `.elf` (do cache ou do host) para esse `9021` local. **Você não empurra com `nc` da rede.**
@@ -378,6 +378,36 @@ A ideia é mandar o jogo **do seu PC pela rede** — a TV só é usada **uma vez
 
 > 💡 Sem rede boa? Use **USB exFAT**: copie `PPSA69421/` pro pendrive → espete no PS5 → mova pra `/data/homebrew/` pelo web-file-mgr ou Payload Manager.
 > 💡 Se o jogo vier como **`.pkg`** (em vez de pasta), instale pelo **`ps5upload`** (`:9120`) ou pelo próprio web-file-mgr.
+
+---
+
+## 📥 Instalar `.pkg` (jogos FPKG, updates e DLC) + traduções
+
+Muito conteúdo no PS5 vem como arquivo **`.pkg`**: o **jogo base**, os **updates** (correções) e os **DLC** (conteúdo extra — fases, personagens, roupas, expansões). O DLC **não é um jogo sozinho** — ele "cola" por cima do jogo base (mesmo *title ID*).
+
+### Pré-requisito
+O **`kstuff`** precisa estar carregado — é ele que faz o PS5 **aceitar `.pkg`** não-oficial. Sem kstuff, não instala. (ElNino → kstuff ≥40s → shadowmount, como sempre.)
+
+### Instalar um `.pkg` pela rede (do PC)
+1. Deixe o `.pkg` no PC (seu backup / conteúdo seu).
+2. Rode **`web-file-mgr`** (ou `ps5upload`) e abra no navegador do PC: `http://<IP_DO_PS5>:8888`.
+3. **Envie o `.pkg`** pro PS5 e clique em **Instalar**.
+4. **Ordem:** **jogo base** → **update** (se houver) → **DLC** por último. O DLC só funciona com o jogo base (mesmo title ID) já instalado.
+
+> Pelo `ps5upload` (`:9120`) é igual: do PC/celular você aponta o `.pkg` e ele instala remoto, com retomada se cair.
+
+### Traduções (fan translation)
+Alguns jogos não têm português (ou nem inglês); a comunidade faz **patches de tradução**. Dois formatos:
+
+- **Como `.pkg`** (patch/update) → instala **igual a um DLC**, por cima do jogo base.
+- **Como arquivos soltos** (mod) → você **copia os arquivos pra dentro da pasta do jogo** (pelo web-file-mgr), seguindo o README do projeto.
+
+**Onde pegar tradução (legítimo):**
+- **Jogos de emulador (retrô):** [romhacking.net](https://www.romhacking.net/?page=translations) / romhack.ing — eles dão o **patch** (`.ips`/`.xdelta`); você aplica no **seu ROM** com **Floating IPS (Flips)** ou **xdelta** no PC, e põe o ROM traduzido na pasta do emulador.
+- **Jogos de PS4/PS5:** na **página/Discord do projeto** da tradução específica.
+
+> ⚖️ **Regra de ouro:** patch/DLC/tradução só no **que é seu** (DLC que você comprou, jogo que você possui). Este guia **não** indica baixar jogo inteiro já pirata/traduzido.
+> 💡 **Combine a versão:** tradução e update são feitos pra uma **versão específica** do jogo — se não bater, pode travar. E **faça backup** dos arquivos originais antes de substituir, pra poder desfazer.
 
 ---
 
