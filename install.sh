@@ -55,7 +55,7 @@ UNIT=/etc/systemd/system/elnino.service
 echo ">> instalando $UNIT (precisa de sudo)…"
 sudo tee "$UNIT" >/dev/null <<EOF
 [Unit]
-Description=ElNino PS5 — tudo-em-um (DNS/HTTPS + payloads + sender + lojas)
+Description=ElNino PS5 — host do exploit (DNS bloqueia PSN/mantém online + HTTPS + serve o autoloader)
 After=network-online.target
 Wants=network-online.target
 
