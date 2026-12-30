@@ -31,12 +31,19 @@ Depois de baixar, coloque cada coisa na sua pasta:
 | **Desconecte da PSN** | Reduz risco de ban da conta. Use conta descartável / modo offline. |
 | **Não ajuda com pirataria** | Homebrew, backups dos **seus** jogos, emuladores e Linux: tranquilo. Pirataria: não. |
 
-### Desativar updates automáticos (em **dois** lugares)
-Desligue nos dois, pra fechar a comunicação com os servidores da Sony:
-1. **Firmware:** `Configurações → Sistema → Software do sistema → Atualização e configurações do software do sistema` → desmarque **Baixar automaticamente** e **Instalar automaticamente**.
-2. **Jogos:** `Configurações → Dados salvos e configurações de jogos/apps → Atualizações automáticas` → desmarque as duas opções (evita que os jogos baixem/instalem updates sozinhos).
+### 🔒 Preparar o PS5: bloquear updates/downloads (pra NÃO perder o jailbreak)
+O maior risco é o PS5 **atualizar o firmware** sozinho — isso mata o jailbreak. Então, **antes de qualquer coisa**, trave os downloads. Ligue o console **sem conectar à internet** e faça:
 
-> 💡 Dica: faça isso **antes** de conectar à internet, pra não arriscar um update automático logo de cara.
+**1. Desativar updates em dois lugares:**
+- **Firmware:** `Configurações → Sistema → Software do sistema → Atualização e configurações do software do sistema` → desmarque **Baixar automaticamente** e **Instalar automaticamente**.
+- **Jogos:** `Configurações → Dados salvos e configurações de jogos/apps → Atualizações automáticas` → desmarque as duas opções (evita que os jogos baixem/instalem updates sozinhos).
+
+**2. Decidir o acesso à internet** — duas abordagens, escolha uma:
+
+- **A) Totalmente offline (mais seguro, como no vídeo-base):** não conecte a nenhuma Wi-Fi, ou conecte **só com o DNS do jailbreak**. Com o DNS alterado pro host do exploit, o PS5 **não navega de verdade** (ao conectar, ele diz que "não conseguiu se conectar à internet" — isso é **normal** e esperado). Resultado: zero acesso a downloads/PSN.
+- **B) Online, mas com a Sony bloqueada (o nosso Pi):** o DNS do Raspberry Pi **encaminha a internet normal** (Netflix, YouTube) **mas bloqueia** os domínios da Sony/PSN/updates. Fica online e útil, sem risco de update. É o padrão deste projeto.
+
+> 💡 Faça o passo 1 **antes** de conectar à internet, pra não arriscar um update automático logo de cara. E lembre: **nunca** aceite atualizar o firmware, nem "pra ver se melhora".
 
 ---
 
