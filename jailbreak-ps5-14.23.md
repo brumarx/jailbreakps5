@@ -494,6 +494,33 @@ Arquivos **`.mc4`** são **cheats/patches** — não são jogo nem payload. É o
 
 ---
 
+## 🚀 Melhorar o FPS — FGNG (frame generation)
+
+O **FGNG** ("FrameGen NextGeneration") gera **quadros extras** pra deixar o jogo mais fluido (30→60, 60→120). É **por jogo** (existe um build do FGNG pra cada jogo). Tem **duas engines**:
+
+- **FSR3** — vem junto, **não precisa de arquivo nenhum**. É o jeito fácil de testar.
+- **MOTION (LSFG 4.0)** — a melhor, mas usa a tecnologia do **Lossless Scaling** (app **pago**). Precisa de um arquivo **`lsfg4.ngp`** que **você gera da sua própria cópia** do Lossless Scaling.
+
+### Gerar o `lsfg4.ngp` (no PC) — resumo
+Precisa do **Lossless Scaling** (Steam) com a `Lossless.dll` na versão certa + **WSL/Linux**. Você baixa o "kit" do projeto FGNG e roda o `make-pack.sh`, que lê a sua `Lossless.dll` e gera o `lsfg4.ngp`. (Siga o `docs/LSFG4.md` do projeto.)
+
+> ⚖️ **Não compartilhe o `lsfg4.ngp`** — ele contém partes do Lossless Scaling (pago). Cada um gera o seu. Por isso ele **não** está neste repositório (está no `.gitignore`).
+
+### Instalar o `lsfg4.ngp` no PS5
+1. **Com o jogo fechado**, copie o seu `lsfg4.ngp` para **`/data/ps5-fg-ng/lsfg4.ngp`** (pelo `web-file-mgr`, ou por FTP na `:2121`).
+2. Carregue o payload do FGNG do jogo (ex.: `ps5-fg-ng-1.0.0-lsfg4.elf`) **na mão**, pelo Payload Manager.
+3. **Só então abra o jogo** — o arquivo é verificado **uma vez**, na inicialização, então tem que estar no lugar antes.
+4. No jogo: **Settings → FGNG Settings → Generator = MOTION** (o `FSR3` é a outra engine; dá pra alternar).
+
+### Conferir / limitações
+- Conferir: leia **`/data/ps5-fg-ng/status.txt`** → deve dizer **`lsfg4=state 3 (on…)`** e `pack 3840x2160`.
+- **Limitações:** só **4K** e só **SDR** (sem HDR); HUD/minimapa entram na "mexida". Desempenho varia (PS5 Pro aguenta melhor).
+- **Reverter:** Generator = FSR3, ou apague `/data/ps5-fg-ng/lsfg4.ngp` e reinicie o jogo.
+
+> 💡 Só quer testar frame generation sem complicação? Use o **FSR3** — não precisa do `lsfg4.ngp` nem do Lossless Scaling.
+
+---
+
 ## O que dá pra fazer depois
 
 - Homebrew e apps da comunidade (abertos pelo `shadowmountplus`, na home; ou por uma loja de homebrew como a ProsperoStore).

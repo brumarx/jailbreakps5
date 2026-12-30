@@ -27,6 +27,10 @@
 *.zst
 *.fgw
 *.cc0
+# lsfg4.ngp = pack do FGNG gerado do Lossless Scaling (software PAGO).
+# NÃO versionar nem distribuir — cada um gera o seu. Ver guia (FGNG).
+*.ngp
+*.NGP
 # variantes em maiúsculas (git é case-sensitive)
 *.PUP
 *.ELF
