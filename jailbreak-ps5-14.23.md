@@ -342,6 +342,11 @@ Uma "loja" no PS5 normalmente vem como uma **pasta de app** (`PPSA…`, com `ebo
 
 > 💡 Onde pegar a loja: na **página oficial do projeto** (GitHub do autor) ou na comunidade **r/ps5homebrew**. Confira a fonte antes de instalar.
 
+> 🗑️ **Posso apagar os arquivos depois de instalar?** Depende do que é:
+> - **A pasta `PPSA…` dentro de `/data/homebrew/` → NÃO apague.** Ela *é* o app/loja instalado (o `shadowmountplus` lê ela a cada boot). Apagar = **desinstalar** (o ícone some).
+> - **O arquivo que você baixou pra instalar** (`.zip`/`.7z`, ou a pasta no PC/USB/downloads de onde você copiou) → **pode apagar** depois que a loja já abre. Serve só de instalador; libera espaço.
+> - **`.pkg` de jogo (FPKG)** → ver a seção de `.pkg`: o `.pkg` "infla" na instalação e instala o jogo pra outro lugar; depois de instalado o `.pkg` **pode apagar** (é só o instalador).
+
 ### Lojas de **homebrew** legítimas (exemplos)
 Estas são catálogos de **apps caseiros / emuladores** — não de jogos piratas:
 
@@ -426,6 +431,8 @@ Se o **SSD interno está cheio**, o truque é **não instalar** os jogos — e s
 
 ### Por que "infla quase 2×" ao instalar `.pkg`
 O `.pkg` é **comprimido**; instalar **descomprime** pro tamanho cheio. Se o `.pkg` e a instalação ficam **no mesmo disco**, você precisa de quase **2× o tamanho do jogo** de espaço livre. Solução: deixe o `.pkg` **no externo** — ou melhor, **monte em vez de instalar**.
+
+> 🗑️ **Depois de instalar, o `.pkg` pode apagar** — ele é só o instalador; o jogo já ficou gravado. Isso recupera o espaço do pico de 2×. *(Diferente de uma pasta de app `PPSA…` em `/data/homebrew/`, que **é** o app e não se apaga.)*
 
 ### Formatar o HD externo em exFAT
 **Por que exFAT?** O FAT32 não aceita arquivo maior que **4 GB** (jogo passa disso); o exFAT não tem esse limite.
