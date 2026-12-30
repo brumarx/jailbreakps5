@@ -411,6 +411,32 @@ Alguns jogos não têm português (ou nem inglês); a comunidade faz **patches d
 
 ---
 
+## 💾 Guardar (backup) os saves dos seus jogos
+
+Seus **saves** (progresso) são preciosos — e no PS5 **de fábrica você não consegue copiar save de jogo de PS5 pro pendrive** (só nuvem do PS Plus). Com o jailbreak, dá pra **exportar os saves pro USB/PC** usando homebrew. **Faça backup antes** de aplicar update/tradução/patch (que podem corromper o save).
+
+### Ferramentas (homebrew de save)
+Rode **na mão** (pelo Payload Manager), com o jailbreak ativo:
+- **Garlic SaveManager** (+ *Garlic Save Companion*) — lista seus jogos/saves, troca de conta, exporta **encriptado** ou **descriptografado** pro USB e restaura.
+- **PhX Save Tool** — faz backup dos saves escolhidos pro USB (vai pra `USB:/PhXSaveTool/backups/`) e restaura, inclusive entre contas/consoles.
+- **PS5Save** — utilitário de backup pro USB, dá pra tirar "fotos" (snapshots) periódicas.
+
+### Passo a passo (geral)
+1. Ligue o PS5 → **ícone ElNino** (jailbreak + kstuff/shadowmount).
+2. Rode o save manager (ex.: Garlic SaveManager) pelo **Payload Manager**.
+3. Ele **lista seus jogos e saves** → escolha e **Exportar pro USB** (pendrive **exFAT**).
+   - Ou puxe a pasta de backup pro PC pela **rede** (`web-file-mgr` em `:8888`).
+4. **Restaurar:** no mesmo app, **Importar** do USB pro console.
+
+### Encriptado × descriptografado
+- **Encriptado** (imagem "crua") → preso à **sua conta**; ideal pra **restaurar no mesmo console/conta**. Mais simples e seguro.
+- **Descriptografado** (arquivos abertos) → dá pra ler/editar/mover; pra usar em **outra conta** precisa ser **re-assinado**.
+
+> ⚠️ **Ordem importa:** restaurar save **depois** do jailbreak pode, em alguns casos, **reiniciar o console e derrubar o jailbreak**. Faça o backup/restore **logo que ligar** (jailbreak fresco), antes de carregar um monte de coisa.
+> 💡 Guarde os backups em lugar seguro (o próprio HD externo exFAT, ou copie pro PC). Assim, se precisar reinstalar um jogo, seu progresso volta.
+
+---
+
 ## O que dá pra fazer depois
 
 - Homebrew e apps da comunidade (abertos pelo `shadowmountplus`, na home; ou por uma loja de homebrew como a ProsperoStore).
