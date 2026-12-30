@@ -111,6 +111,15 @@ O host (o Raspberry Pi deste projeto) faz dois papéis:
 
 ## Passo a passo
 
+> ### 🧩 Antes: entender *rodar* um payload × *instalar* um app (pra leigo)
+> Nem tudo se "instala" — depende do tipo de arquivo:
+> - **Payload = arquivo `.elf`** → você **roda** (ele carrega na memória e some ao desligar). É o caso de **kstuff, shadowmount, web-file-mgr e os save managers**. Você **roda toda vez** que liga o PS5 — não ocupa espaço "instalado".
+> - **App = pasta `PPSA#####`** (com `eboot.bin`/`sce_sys`) → você **instala** uma vez e vira um **ícone fixo** na tela inicial. É o caso de **emuladores, lojas e jogos**.
+>
+> **Como saber:** olhe o que você baixou — se for **`.elf`**, é de *rodar*; se for **pasta**, é de *instalar*.
+> **Rodar um `.elf` (jeito fácil):** USB exFAT → raiz → Payload Manager → Gerenciar payloads → Copiar p/ memória interna → clicar no Painel (ver passo 6).
+> **Instalar um app (pasta):** copiar pra `/data/homebrew/` pelo `web-file-mgr` → o shadowmount mostra o ícone (ver seções de emuladores/lojas).
+
 ### 1. Confirme o firmware
 `Configurações → Sistema → Software do sistema → Informações do console do software do sistema` → deve dizer **14.23**.
 
@@ -441,6 +450,8 @@ O `.pkg` é **comprimido**; instalar **descomprime** pro tamanho cheio. Se o `.p
 ## 💾 Guardar (backup) os saves dos seus jogos
 
 Seus **saves** (progresso) são preciosos — e no PS5 **de fábrica você não consegue copiar save de jogo de PS5 pro pendrive** (só nuvem do PS Plus). Com o jailbreak, dá pra **exportar os saves pro USB/PC** usando homebrew. **Faça backup antes** de aplicar update/tradução/patch (que podem corromper o save).
+
+> ✅ **Vale pra jogos originais também** — o save é **seu**. Pode fazer backup do progresso de **qualquer** jogo que você tenha (original em disco/digital ou backup). No modo normal online, o **PS Plus** também guarda na nuvem; no jailbreak (offline), use o save manager pro **USB/PC**.
 
 ### Ferramentas (homebrew de save)
 Rode **na mão** (pelo Payload Manager), com o jailbreak ativo:
