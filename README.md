@@ -11,7 +11,7 @@ Este repositório tem **só os scripts, configs, serviços e o guia** — **sem 
 **Baixe os arquivos aqui:** **https://gofile.io/d/aqTwDvcS**
 Depois distribua: payloads → `PAYLOADS/` e `elnino/payloads/`, emuladores → `EMULADORES/`, lojas → `LOJAS/`.
 
-> 🙏 Tutorial e ajuda com os links/arquivos: **HJVGames** — https://www.youtube.com/@hjvgames
+> 🙏 Passo a passo e arquivos: tutoriais da comunidade (ver Créditos).
 
 ## 📖 Guia completo
 
@@ -118,7 +118,7 @@ journalctl -u elnino -f           # acompanhar tudo num log só
 
 > ⚠️ Não atualize o firmware. O jailbreak é soft: cai a cada desligamento/rest mode — basta **tocar no ícone ElNino** para refazer. O host sobe sozinho no boot.
 
-> 🌐 **Atalho (por sua conta e risco):** há DNS públicos da cena que já servem o exploit (um que circula: `151.80.59.238`) — é só pôr como DNS primário no PS5, sem montar servidor. Mas isso dá a um **terceiro** o controle do que o console resolve (qual payload ele recebe); pode cair ou mudar a qualquer hora. **O ideal é sempre montar o seu próprio DNS** (este projeto), que fica sob seu controle. Ver detalhes no [guia](jailbreak-ps5-14.23.md).
+> 🌐 **Atalho (por sua conta e risco):** há DNS públicos da cena que já servem o exploit — é só pôr como DNS primário no PS5, sem montar servidor. Circulam `45.56.67.85` (testado até **14.23**) e `151.80.59.238` (**14.40/14.42**). Mas isso dá a um **terceiro** o controle do que o console resolve (qual payload ele recebe); pode cair ou mudar a qualquer hora. **O ideal é sempre montar o seu próprio DNS** (este projeto), que fica sob seu controle. Ver detalhes no [guia](jailbreak-ps5-14.23.md).
 
 ## 🪟 Rodar no Windows (sem Pi/Linux)
 

@@ -13,7 +13,7 @@ Este repositório traz apenas os **scripts, configs, serviços e este guia** —
 
 **Baixe os arquivos (payloads, emuladores e lojas) aqui:** **https://gofile.io/d/aqTwDvcS**
 
-> 🙏 **Crédito:** tutorial e ajuda com os links/arquivos por **HJVGames** — https://www.youtube.com/@hjvgames
+> 🙏 **Crédito:** parte do passo a passo e dos arquivos vem de tutoriais da comunidade, com destaque pro canal **[HJVGames](https://www.youtube.com/@hjvgames)**. Este guia reúne e cruza várias fontes.
 
 Depois de baixar, coloque cada coisa na sua pasta:
 - payloads `.elf` → `PAYLOADS/` e `elnino/payloads/`
@@ -31,9 +31,12 @@ Depois de baixar, coloque cada coisa na sua pasta:
 | **Desconecte da PSN** | Reduz risco de ban da conta. Use conta descartável / modo offline. |
 | **Não ajuda com pirataria** | Homebrew, backups dos **seus** jogos, emuladores e Linux: tranquilo. Pirataria: não. |
 
-### Desativar updates automáticos
-`Configurações → Sistema → Software do sistema → Atualização do software do sistema`
-→ desative **Baixar automaticamente** e **Instalar automaticamente**.
+### Desativar updates automáticos (em **dois** lugares)
+Desligue nos dois, pra fechar a comunicação com os servidores da Sony:
+1. **Firmware:** `Configurações → Sistema → Software do sistema → Atualização e configurações do software do sistema` → desmarque **Baixar automaticamente** e **Instalar automaticamente**.
+2. **Jogos:** `Configurações → Dados salvos e configurações de jogos/apps → Atualizações automáticas` → desmarque as duas opções (evita que os jogos baixem/instalem updates sozinhos).
+
+> 💡 Dica: faça isso **antes** de conectar à internet, pra não arriscar um update automático logo de cara.
 
 ---
 
@@ -116,7 +119,10 @@ Você precisa servir a página do exploit. Duas opções:
 - **Host local (recomendado)** — roda na sua rede, sem depender de internet nem PSN.
   - Dá pra usar o próprio **Raspberry Pi** deste projeto (`/home/brmx/ps5`) como servidor na LAN.
   - Basta servir os arquivos estáticos da chain (ex.: `python3 -m http.server 8080` ou um servidor Node simples na pasta do exploit).
-- **DNS público da cena (atalho, por sua conta e risco)** — existem servidores de DNS públicos da comunidade que já servem o exploit; um que circula é **`151.80.59.238`** (você coloca esse IP como DNS primário no PS5, sem montar nada).
+- **DNS público da cena (atalho, por sua conta e risco)** — servidores públicos da comunidade que já servem o exploit; você só coloca o IP como **DNS primário** no PS5, sem montar nada. Dois que circulam (comunidade, dez/2026):
+  - **`45.56.67.85`** → bem testado **até 14.23** (seu caso). Tente este primeiro.
+  - **`151.80.59.238`** → use se estiver em **14.40/14.42** ou se o primeiro não pegar.
+  - *(A ideia é que ambos funcionem em todas as versões, mas sem garantia.)*
   > ⚠️ **Entenda o risco:** apontar o DNS do seu PS5 pra um servidor de terceiros dá a **ele** o controle do que o console resolve — ele decide qual página/payload o PS5 recebe. Pode sair do ar, mudar de dono ou servir algo diferente a qualquer momento. **Use só se souber o que está fazendo.** O ideal é **sempre montar o seu próprio servidor de DNS** (o Raspberry Pi deste projeto), que fica sob seu controle e ainda bloqueia a PSN/updates.
 
 ### 4. Aponte o PS5 para o host — NAS TELAS DO PS5
@@ -149,14 +155,24 @@ Com o kernel aberto, o ElNino já mostra um **Payload Manager** na tela. Faça *
 > ⚠️ **Não carregue o nexHEN.** É ele que costuma causar **kernel panic**. O fluxo acima não precisa dele.
 > ⚠️ Carregue **um** `kstuff` só (dois = panic) e respeite os **40 s** antes do shadowmount.
 
+#### 💾 Jeito prático de levar os payloads pro PS5: **USB + Payload Manager** (recomendado pra 1ª vez)
+Não precisa do servidor empurrar nada. O método mais usado:
+1. No PC, copie os `.elf` (autoloader, kstuff, shadowmount, ps5upload, web-file-mgr) para a **raiz** de um **pendrive/HD/SSD externo** (formatado em **exFAT**). Tem que ser na **raiz** — é lá que o Payload Manager procura.
+2. Espete o USB no PS5 já jailbroken. O **Payload Manager** abre junto com a chain.
+3. No Payload Manager: **Ajustes → "Verificar payload no dispositivo USB"** = ligado.
+4. **Gerenciar payloads** → em cada um, **"Mover para memória interna"** → escolha **Copiar** (preferível a Mover).
+5. Pronto: agora eles aparecem no **Painel** e você roda daí. (Pra tirar o ícone duplicado do USB, desligue de novo "verificar payload no USB" e feche/reabra.)
+
+> Assim os payloads ficam no console; o `eymenhuda-elninoautoloader` você instala uma vez por aqui e ele vira o ícone na home.
+
 ### 7. Use os homebrews
 Com `shadowmountplus` rodando, os apps/emuladores instalados em `/data/homebrew/` são **montados e aparecem na home**. Payloads avulsos você roda pelo **Payload Manager** da tela (eles carregam localmente no `9021`).
 
 ### 8. A cada reboot — **modo fácil**
 Como é não-persistente, o jailbreak cai ao desligar/reiniciar. Mas, com o autoloader já instalado, **não precisa repetir os passos 4–6**:
 
-1. Ligue o PS5 e **abra o ícone ElNino** na home.
-2. Ele refaz o jailbreak e sobe **kstuff (≥40 s) → shadowmount** sozinho.
+1. Ligue o PS5 e **abra o ícone ElNino** (ele aparece na aba **Mídia** da tela inicial).
+2. Ele reabre o Payload Manager e você sobe **kstuff (≥40 s) → shadowmount** (automático ou na mão).
 3. Pronto. **Sem Pi, sem DNS, sem Guia do Usuário.**
 
 ---
@@ -169,7 +185,7 @@ Estes são os `.elf` que você já baixou. Eles se dividem em 3 grupos: **base**
 | Arquivo | O que é | Papel |
 |---|---|---|
 | `eymenhuda-elninoautoloader.elf` | Autoloader do **ElNino** | Faz o jailbreak e vira um **ícone na home**, cacheando o exploit **offline**. É o **ponto de entrada** — instale **uma vez**. |
-| `kstuff-ng-fastrace.elf` | Patch de kernel (fork do kstuff-ng) | Habilita **instalar/rodar FPKG** no 14.x (o kstuff oficial só vai até 13.60). "fastrace" = instalação mais rápida (~51s → ~20s). **Espere ≥40000 ms** até ficar pronto. **Só se for usar FPKG.** |
+| `kstuff-ng-fastrace.elf` | Patch de kernel (fork do kstuff-ng) | Habilita **instalar/rodar FPKG** no 14.x (o kstuff oficial só vai até 13.60). "fastrace" = instalação mais rápida (~51s → ~20s). **Espere ≥40000 ms** até ficar pronto. **Só se for usar FPKG.** As versões recentes do **kstuff-ng** reconhecem vários formatos (PKG, pasta, FFPSC, exFAT, LZ4, ZSTD, FFPKG) e há variantes ainda mais rápidas (ex.: "p2k", ~4 s) — confira a mais atual. |
 | ~~`nexHEN-PS5.elf`~~ | ~~Homebrew enabler~~ | ⚠️ **NÃO USE.** Costuma causar **kernel panic** (reinícios/luz branca). Desnecessário no fluxo autoloader + kstuff + shadowmount. |
 
 ### Montar / instalar jogos
@@ -206,14 +222,20 @@ NUNCA:
 
 > **Por que só `nc` não serve aqui:** sem nexHEN, o `elfldr` escuta só em `127.0.0.1:9021` (localhost do PS5). Quem carrega os `.elf` é a **página/autoloader** rodando no navegador do PS5, buscando cada arquivo (do cache ou do host `:8080`). Você não empurra da rede com `nc`.
 
-### A lista `autoload.txt` do autoloader (formato)
-Uma linha por payload; `!NNNN` = pausa em ms; `#` = comentário. O carregamento automático fica **enxuto**:
+### Carregamento automático: `autoload.txt` **ou** o menu do Payload Manager
+Duas formas de automatizar os payloads a cada jailbreak:
+
+**a) Pela lista `autoload.txt`** — uma linha por payload; `!NNNN` = pausa em ms; `#` = comentário. Deixe **enxuto**:
 ```
 # só o essencial — o resto na mão
 kstuff-ng-fastrace.elf
 !40000
 shadowmountplus.elf
 ```
+
+**b) Pelo menu do Payload Manager** — `Carregamento automático → Ativar automação` → escolha os payloads (só **kstuff** + **shadowmount**), defina a **ordem** e **Adicionar atraso = 40000 ms** no kstuff (margem de segurança; ele leva ~30 s).
+
+> ⚠️ **Mas atenção:** a automação **hora funciona, hora não** — em testes da cena ela **chegou a causar um KP** mesmo com os 40 s de atraso. Se der problema, **desative a automação** (remove a sequência) e faça **na mão**: o Payload Manager sempre abre, então é só dar um toque no **kstuff**, esperar, e um no **shadowmount**. Dois cliques e você evita o risco. O essencial é a **ordem** (kstuff → espera → shadowmount), automático ou manual.
 
 ### Só o que você precisa
 - **Só homebrew/emuladores (sem FPKG)?** Basta instalar o **autoloader**. Pode pular kstuff/shadowmount.
@@ -290,15 +312,28 @@ Uma "loja" no PS5 normalmente vem como uma **pasta de app** (`PPSA…`, com `ebo
 
 > 💡 Onde pegar a loja: na **página oficial do projeto** (GitHub do autor) ou na comunidade **r/ps5homebrew**. Confira a fonte antes de instalar.
 
+### Lojas de **homebrew** legítimas (exemplos)
+Estas são catálogos de **apps caseiros / emuladores** — não de jogos piratas:
+
+- **ProsperoStore** (`PPSA99000`) — loja nativa de homebrew pro PS5, de código aberto (GPL-3.0), com catálogo assinado em `prosperostore.net`. Projeto: [github.com/darkxex/ProsperoStore](https://github.com/darkxex/ProsperoStore). Instala pelo método genérico acima (precisa de `shadowmountplus` + elfldr na `9021`, que você já tem).
+- **Solanum** — catálogo de homebrew/emuladores. Pegue na página oficial do projeto / r/ps5homebrew.
+
+> ⚠️ **Segurança:** a própria ProsperoStore avisa que o app pode ter **acesso total ao console** (ler/gravar fora da própria pasta). **Instale só se confiar no autor**, e use a loja pra **apps/homebrew** — nenhuma loja te autoriza a piratear jogos.
+
 ---
 
 ## O que dá pra fazer depois
 
-- Homebrew e apps da comunidade (abertos pelo `shadowmountplus`, na home).
+- Homebrew e apps da comunidade (abertos pelo `shadowmountplus`, na home; ou por uma loja de homebrew como a ProsperoStore).
 - Emuladores (retro).
-- Backups dos jogos **que você possui**.
+- Backups dos jogos **que você possui** (incl. rodar backups de **PS4** a partir de HD externo).
+- **Frame generation** (ex.: FGNG) — "suaviza" o jogo gerando quadros (30→60/120); por jogo.
+- **Controle de temperatura / ventoinha** — há homebrew (ex.: gerenciadores "Prospero"/fan) pra monitorar temp e FPS. *(Não é cura garantida pra reinícios — a causa mais comum de KP aqui é o nexHEN.)*
+- Backup de saves e ativação de conta (homebrew próprios).
 - Gerenciar arquivos (via `web-file-mgr` / `ps5upload`, carregados na mão).
 - Linux / experimentos (dependendo do estado da chain).
+
+> 🔒 **Nota de segurança:** com o PS5 jailbroken **e online**, serviços de homebrew (FTP, loader na `9021`, UIs web) ficam acessíveis na **rede local**. Num Wi-Fi compartilhado, há homebrew de **DNS/firewall** (ex.: "NanoDNS") pra proteger o console de acessos externos. O nosso DNS já bloqueia a PSN; se a rede não for só sua, vale reforçar isso.
 
 ### ⚠️ Limitações reais no 14.x (importante)
 - O **kstuff oficial** não vai além do 13.60 — por isso usamos o **`kstuff-ng-fastrace`** (fork que **funciona** no 14.x) pra PS4 FPKG. É ele, e **não** o nexHEN, que destrava isso.
