@@ -168,6 +168,20 @@ Não precisa do servidor empurrar nada. O método mais usado:
 ### 7. Use os homebrews
 Com `shadowmountplus` rodando, os apps/emuladores instalados em `/data/homebrew/` são **montados e aparecem na home**. Payloads avulsos você roda pelo **Payload Manager** da tela (eles carregam localmente no `9021`).
 
+#### 🌐 Acessar os homebrew pela **rede local** (do PC/celular)
+Depois de rodar um payload, **vários deles sobem um serviço/UI** que você abre no **navegador do PC ou celular** (mesma Wi-Fi/roteador), digitando o **IP do PS5** + a porta. Não precisa mexer na TV pra tudo.
+
+| Payload (rodando no PS5) | Como acessar do PC/celular | Pra quê |
+|---|---|---|
+| `web-file-mgr` | `http://<IP_DO_PS5>:8888` (navegador) | Navegar/enviar/baixar arquivos, extrair ZIP/RAR, instalar `.pkg`, lançar `.elf` |
+| `ps5upload` | conexão na **:9120** (app/navegador do próprio uploader) | Enviar jogos/apps/PKG do PC/celular (com retomada), backup de save, jogar remoto |
+| `shadowmountplus` | `http://<IP_DO_PS5>:10101` | UI/API do montador (ver/gerenciar o que está montado) |
+| `klog` (se rodar) | porta **9081** | Ler o log do kernel (debug) |
+
+Como descobrir o IP do PS5: `Configurações → Rede → Status da conexão → Ver status da conexão` → **Endereço IP** (ex.: `192.168.1.61`).
+
+> ⚠️ **Segurança:** essas portas ficam abertas na **rede local** enquanto o payload roda. Numa Wi-Fi compartilhada, qualquer um na mesma rede pode alcançá-las — veja a **nota de segurança** mais abaixo. Elas **caem** quando o jailbreak cai (desligar/reiniciar); é preciso rodar o payload de novo.
+
 ### 8. A cada reboot — **modo fácil**
 Como é não-persistente, o jailbreak cai ao desligar/reiniciar. Mas, com o autoloader já instalado, **não precisa repetir os passos 4–6**:
 
