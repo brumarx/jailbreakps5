@@ -345,6 +345,42 @@ Estas são catálogos de **apps caseiros / emuladores** — não de jogos pirata
 
 ---
 
+## 🎮 Jogos grátis (homebrew / open-source) — instalar pela rede
+
+Dá pra jogar **de graça e legal**, sem pirataria. Exemplos **100% livres** (não precisam de nenhum arquivo de jogo comercial):
+
+- **SuperTuxKart** (kart, tipo Mario Kart; ótimo pra criança) — [github.com/Marice/stk-ps5/releases](https://github.com/Marice/stk-ps5/releases) → baixe **`PPSA69421.zip`**.
+- **Freedoom** (um DOOM completo e livre) — [github.com/lowbit/ps5-doom/releases](https://github.com/lowbit/ps5-doom/releases) (confira o **SHA-256** do release).
+- Mais homebrew/open-source nas lojas **ProsperoStore/RecompStore** (SuperTuxKart, OpenRCT2 etc.).
+
+> Portes "traga seu jogo" (DevilutionX/Diablo, EDuke32/Duke 3D, CrispyDoom…): o motor é livre, mas você fornece **os arquivos do jogo que possui**.
+
+### Passo a passo: baixar no PC e instalar no PS5 (exemplo: SuperTuxKart)
+A ideia é mandar o jogo **do seu PC pela rede** — a TV só é usada **uma vez** pra deixar o jailbreak rodando.
+
+**No PC — baixar:**
+1. Baixe **`PPSA69421.zip`** da página de releases.
+2. **Descompacte** → sobra a pasta **`PPSA69421/`** (com `eboot.bin`, `sce_sys`…).
+
+**No PS5 (na TV, uma vez):**
+3. Aba **Mídia** → abra o **ícone ElNino** → sobe **kstuff** (espera ~40s) → **shadowmount**.
+4. No **Payload Manager**, rode também o **`web-file-mgr`**.
+5. Anote o **IP do PS5**: `Configurações → Rede → Status da conexão → Ver status` → **Endereço IP**.
+
+**No PC — transferir (sem mexer na TV):**
+6. Abra no navegador **`http://<IP_DO_PS5>:8888`** (UI do web-file-mgr).
+7. Vá até **`/data/homebrew/`** e **envie a pasta `PPSA69421/` inteira** pra lá.
+8. Dê **777** na pasta, se pedir.
+
+**Jogar:**
+9. O `shadowmount` detecta e o jogo **aparece na tela inicial** — é só abrir. 🎮
+10. A cada boot: toque no **ícone ElNino** (sobe kstuff→shadowmount) e o jogo reaparece. O arquivo fica no SSD — **não precisa baixar de novo**.
+
+> 💡 Sem rede boa? Use **USB exFAT**: copie `PPSA69421/` pro pendrive → espete no PS5 → mova pra `/data/homebrew/` pelo web-file-mgr ou Payload Manager.
+> 💡 Se o jogo vier como **`.pkg`** (em vez de pasta), instale pelo **`ps5upload`** (`:9120`) ou pelo próprio web-file-mgr.
+
+---
+
 ## O que dá pra fazer depois
 
 - Homebrew e apps da comunidade (abertos pelo `shadowmountplus`, na home; ou por uma loja de homebrew como a ProsperoStore).
