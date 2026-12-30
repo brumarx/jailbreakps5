@@ -1,7 +1,8 @@
 # Jailbreak PS5 — Guia (firmware 14.23)
 
 > **Seu console:** firmware **14.23** → **explicitamente suportado** pela chain **ElNino** (o repo lista 14.00/14.10/14.20/14.22/**14.23**/14.40/14.42).
-> O homebrew enabler certo pro 14.x é o **nexHEN** (v1.50 cobre 14.00–14.42), **não** o etaHEN — ver abaixo.
+> **Caminho recomendado (testado aqui):** instale o **ElNino autoloader** (vira um ícone na home, cacheia o exploit offline). A cada boot, você toca no ícone e ele refaz o jailbreak e sobe os payloads sozinho. No carregamento automático deixe **só `kstuff-ng-fastrace` (espere ≥40000 ms) → `shadowmountplus`**; o resto envie **na mão**.
+> ⚠️ **Evite o nexHEN.** Na prática ele **causa kernel panic com frequência** (reinícios / luz branca). Não é necessário pro fluxo acima.
 > Faixa **recente e instável**: ElNino pode exigir **várias tentativas**, e as fontes são comunidade/notícia (não Sony). **Confirme nos repositórios oficiais antes de rodar.**
 
 ---
@@ -44,7 +45,7 @@ São 3 blocos. É importante entender que **o exploit sozinho não faz nada úti
 2. **Kernel exploit** — eleva privilégios e libera o sistema (jailbreak de fato).
    - Para **14.00–14.42** (seu caso): chain **ElNino** (WebKit → kernel).
    - (Faixas antigas usam outras chains: Relapse 7.00–13.60, umtx ≤5.50, etc. — não é o seu caso.)
-3. **Payload** — você **envia** um programa compilado que roda com a permissão que o kernel liberou. No 14.x o enabler principal é o **nexHEN** (ver nota sobre etaHEN abaixo).
+3. **Payload** — você **envia** um programa compilado que roda com a permissão que o kernel liberou. No fluxo recomendado, o **ElNino autoloader** faz o jailbreak e já dispara os payloads (kstuff → shadowmount) sozinho a partir do seu `autoload.txt`.
 
 ---
 
@@ -53,10 +54,10 @@ São 3 blocos. É importante entender que **o exploit sozinho não faz nada úti
 Pensa num **videogame travado de fábrica**:
 
 - O **jailbreak (ElNino)** é como **destrancar a porta** do console. Mas atrás da porta destrancada ainda não tem nada.
-- O **payload** é o **programa que você entrega pro console rodar** depois que a porta abriu. É tipo instalar um app — só que, em vez de pegar da loja, você **manda pela rede** do seu PC/celular.
-- O **nexHEN** é o payload mais importante: quando entra, vira o **"menu de apps caseiros"** do PS5. Depois dele, os outros payloads você escolhe numa listinha na própria tela.
+- O **payload** é o **programa que você entrega pro console rodar** depois que a porta abriu. É tipo instalar um app — só que, em vez de pegar da loja, você **manda pela rede** (ou o próprio autoloader sobe por você).
+- O **ElNino autoloader** é a peça-chave: instalado **uma vez**, ele vira um **ícone na home**, cacheia o exploit **offline** e, a cada toque, refaz o jailbreak e sobe os payloads da sua lista `autoload.txt` (deixe só **kstuff → shadowmount**).
 
-**Resumo de uma linha:** jailbreak **abre a porta**; payload é o **programa que você joga pra dentro**.
+**Resumo de uma linha:** jailbreak **abre a porta**; payload é o **programa que você joga pra dentro**; o autoloader faz os dois com **um toque**.
 
 Tecnicamente: payload = um arquivo **`.elf`** que você envia pro PS5 pela rede. Sem enviar nenhum, você destravou a porta e… nada acontece ainda.
 
@@ -67,28 +68,34 @@ Pela **rede local** (PC e PS5 no mesmo Wi-Fi/roteador). Três possibilidades, da
 2. **Ferramenta no PC** — um "payload sender" (GUI) ou linha de comando. Você digita o **IP do PS5** e a **porta** e envia o `.elf`.
 3. **FTP / app loader** — depois que o HEN (nexHEN/etaHEN) está rodando, ele mesmo abre FTP e um app loader, e os *próximos* homebrews vão por ali.
 
-### ⚠️ As portas (ponto que confunde): 9020 vs 9021
-- **9020** → é a porta onde o **loader inicial do exploit** escuta. O **primeiro** payload depois do kernel costuma ir aqui.
-- **9021** → é o **elfldr residente** que fica escutando **depois** que o HEN já está no ar. É pra onde você manda os payloads seguintes, sem refazer o exploit.
-- Outras portas de serviço (quando o HEN está rodando): **FTP 1337**, **klog 9081**, **Discord RPC 8000**.
+### ⚠️ A porta do elfldr: 9021 (e por que não se usa `nc` da rede)
+- Depois que o kernel abre, a chain deixa rodando um **elfldr** escutando em **127.0.0.1:9021** — **só localhost**, dentro do próprio PS5. Quem carrega os payloads é a **página do exploit / o autoloader**, que roda no navegador do PS5 e faz `fetch` de cada `.elf` (do cache ou do host) para esse `9021` local. **Você não empurra com `nc` da rede.**
+- Para expor o `9021` na **LAN** (e aí sim mandar `.elf` do PC/Pi) seria preciso o **nexHEN** — que **evitamos, porque dá kernel panic**. Por isso o caminho recomendado carrega tudo **localmente**.
+- Outras portas de serviço que aparecem conforme os payloads: **klog 9081**, UI do **ShadowMount+ 10101**.
 
-```bash
-# 1º envio, logo após o kernel (loader do exploit), porta 9020:
-nc -w 3 <IP_DO_PS5> 9020 < nexHEN.elf
+### 🧭 Dois modos de fazer (escolha um)
 
-# envios seguintes, com o HEN já rodando (elfldr residente), porta 9021:
-nc -w 3 <IP_DO_PS5> 9021 < algum_payload.elf
-```
-> O oficial do etaHEN traz um `send_payload.ps1` (PowerShell) com `-Payload -IP -Port`. O `elfldr` recente também aceita **URL** na 9021.
-> Se a 9021 travar e recusar conexão ("locked"), **espere alguns segundos** antes de reenviar.
+**Modo fácil — autoloader (offline, recomendado)**
+Instala-se o **ElNino autoloader** **uma vez** (pelo modo servidor abaixo, na 1ª vez). Ele vira um **ícone na home** e cacheia o exploit. A partir daí:
+- A cada boot: **abra o ícone ElNino** → ele refaz o jailbreak e sobe os payloads da lista `autoload.txt`.
+- Na lista de **carregamento automático** deixe **só**: `kstuff-ng-fastrace` (espere **≥40000 ms**) → `shadowmountplus`.
+- Os demais (`ps5upload`, `web-file-mgr`, instaladores de emulador) rode **na mão**, pelo Payload Manager da tela, quando precisar.
+- **Não precisa de Pi, DNS nem Guia do Usuário** depois de instalado. Tudo local.
 
-### Qual enabler usar no 14.23: **nexHEN** (não etaHEN)
-Esta é a correção importante da pesquisa:
+**Modo servidor — Raspberry Pi / host na rede**
+O host (o Raspberry Pi deste projeto) faz dois papéis:
+1. **Serve a página do exploit** por **DNS** (engana o "Guia do Usuário" do PS5) + HTTPS.
+2. **Serve os payloads** por HTTP na **porta 8080**, pra página buscar e carregar no `127.0.0.1:9021` do PS5.
+- É assim que você **instala o autoloader na 1ª vez** (a página serve o `eymenhuda-elninoautoloader.elf`).
+- Também serve pra quem **prefere não deixar ícone**: a cada boot abre o Guia do Usuário (DNS apontando pro Pi), o exploit roda e a página carrega o que você configurou.
+- Continua **sem nexHEN**: quem carrega os `.elf` é a página no navegador do PS5, no `9021` local.
 
-- **nexHEN v1.50** (lançado 25/dez/2026) → **suporte completo a 14.00–14.42**. **É o indicado pro seu 14.23.** Ainda tem pendências conhecidas (Rest mode e DLC).
-- **etaHEN** → o oficial **não** cobre 14.x. Só há uma build **experimental** da comunidade que aceita **14.00/14.10 apenas** (não o 14.23) e, nela, o **kstuff não funciona em 14.x** → **sem PS4 FPKG** e vários recursos dependentes de kstuff ficam indisponíveis.
+> **Resumindo:** use o **modo servidor uma vez** pra instalar o autoloader; depois viva no **modo fácil** (um toque no ícone). Os dois evitam o nexHEN.
 
-Depois de enviado, o enabler **fica residente** e vira a central: **app loader** (abre outros homebrews sem reenviar `.elf`), **FTP**, toolbox, klog etc. Ou seja: você manda **um** payload (o nexHEN), e ele cuida do resto.
+### Sobre enablers (nexHEN / etaHEN) — e por que o fluxo acima não usa nenhum
+- **nexHEN v1.50** cobre 14.00–14.42, mas na prática **dá kernel panic com frequência** (reinícios / luz branca). **Evite.** O fluxo autoloader + kstuff + shadowmount **não precisa dele**.
+- **etaHEN** oficial **não** cobre 14.x; a build experimental só aceita 14.00/14.10 (não o 14.23).
+- O que você realmente precisa pra rodar FPKG/backups é o **`kstuff-ng-fastrace`** (fork que **funciona** no 14.x) + **`shadowmountplus`** — ambos carregados localmente pelo autoloader, sem enabler residente.
 
 ---
 
@@ -129,23 +136,27 @@ A página do ElNino **roda sozinha** — aparece um painel de **Logs** na tela, 
 - No fim, o console está **destravado**, mas ainda **vazio** (falta o payload).
 > ⚠️ **ElNino é instável**: é comum falhar e precisar **repetir 2–5 vezes** (reabrir o Guia do usuário) até pegar.
 
-### 6. Envie o payload (nexHEN) — 2 jeitos
-O ElNino normalmente **já carrega sozinho um "Payload Manager" (pldmgr) na tela do PS5**. É o jeito fácil:
+### 6. Instale o autoloader (1ª vez) e carregue os payloads
+Com o kernel aberto, o ElNino já mostra um **Payload Manager** na tela. Faça **uma vez**:
 
-- **Jeito fácil (na própria TV):** no **Payload Manager** que apareceu, escolha o `nexHEN-PS5.elf` na lista (ou cole a URL/IP do host) e mande rodar. Sem comando nenhum.
-- **Jeito manual (do PC/Raspberry):** envie pela rede, na **porta 9020** (loader do exploit, primeiro envio):
-  ```bash
-  nc -w 3 <IP_DO_PS5> 9020 < nexHEN-PS5.elf
-  ```
-  (no Windows dá pra usar um "PS5 Payload Sender" / `send_payload.ps1` — só preenche IP + porta e escolhe o `.elf`).
+1. **Instale o `eymenhuda-elninoautoloader.elf`** (no modo servidor a própria página já o serve/carrega). Ele cria o **ícone ElNino na home** e cacheia o exploit offline. **Isso só precisa ser feito uma vez.**
+2. Carregue o resto **nesta ordem** (o autoloader faz isso pela lista `autoload.txt`):
+   - `kstuff-ng-fastrace.elf` → **espere ≥40000 ms** (ele demora a ficar pronto).
+   - `shadowmountplus.elf` → só **depois** que o kstuff estiver pronto.
+   - `ps5upload` / `web-file-mgr` / instaladores → **na mão**, quando precisar.
 
-O PS5 mostra o **nexHEN carregando**. A partir daí o homebrew está ativo.
+> ⚠️ **Não carregue o nexHEN.** É ele que costuma causar **kernel panic**. O fluxo acima não precisa dele.
+> ⚠️ Carregue **um** `kstuff` só (dois = panic) e respeite os **40 s** antes do shadowmount.
 
-### 7. Use o enabler (app loader + FTP)
-Com o nexHEN rodando, abra os outros homebrews pelo **app loader** e gerencie arquivos pelo **FTP** (porta **1337**) — sem reenviar `.elf` a cada app. Novos payloads avulsos vão agora pra **porta 9021** (elfldr residente).
+### 7. Use os homebrews
+Com `shadowmountplus` rodando, os apps/emuladores instalados em `/data/homebrew/` são **montados e aparecem na home**. Payloads avulsos você roda pelo **Payload Manager** da tela (eles carregam localmente no `9021`).
 
-### 8. Repita a cada reboot
-Como é não-persistente, toda vez que **ligar/reiniciar** o console você refaz do passo 4 ao 6 (exploit → enviar nexHEN). O host pode continuar de pé o tempo todo.
+### 8. A cada reboot — **modo fácil**
+Como é não-persistente, o jailbreak cai ao desligar/reiniciar. Mas, com o autoloader já instalado, **não precisa repetir os passos 4–6**:
+
+1. Ligue o PS5 e **abra o ícone ElNino** na home.
+2. Ele refaz o jailbreak e sobe **kstuff (≥40 s) → shadowmount** sozinho.
+3. Pronto. **Sem Pi, sem DNS, sem Guia do Usuário.**
 
 ---
 
@@ -156,9 +167,9 @@ Estes são os `.elf` que você já baixou. Eles se dividem em 3 grupos: **base**
 ### Base (é por aqui que começa)
 | Arquivo | O que é | Papel |
 |---|---|---|
-| `eymenhuda-elninoautoloader.elf` | Autoloader do **ElNino** | O **jailbreak em si** (chain WebKit→kernel) p/ 14.00–14.42, que cacheia e carrega **offline** (mais confiável). É o **ponto de entrada**. |
-| `nexHEN-PS5.elf` | Homebrew **enabler** (HEN) | A **central**: ativa homebrew e abre **app loader**, **FTP (1337)** e o **elfldr (9021)**. **Primeiro payload** depois do jailbreak. |
-| `kstuff-ng-fastrace.elf` | Patch de kernel (fork do kstuff-ng) | Habilita **instalar/rodar FPKG** no 14.x (o kstuff oficial só vai até 13.60). "fastrace" = instalação mais rápida (~51s → ~20s). **Só se for usar FPKG.** |
+| `eymenhuda-elninoautoloader.elf` | Autoloader do **ElNino** | Faz o jailbreak e vira um **ícone na home**, cacheando o exploit **offline**. É o **ponto de entrada** — instale **uma vez**. |
+| `kstuff-ng-fastrace.elf` | Patch de kernel (fork do kstuff-ng) | Habilita **instalar/rodar FPKG** no 14.x (o kstuff oficial só vai até 13.60). "fastrace" = instalação mais rápida (~51s → ~20s). **Espere ≥40000 ms** até ficar pronto. **Só se for usar FPKG.** |
+| ~~`nexHEN-PS5.elf`~~ | ~~Homebrew enabler~~ | ⚠️ **NÃO USE.** Costuma causar **kernel panic** (reinícios/luz branca). Desnecessário no fluxo autoloader + kstuff + shadowmount. |
 
 ### Montar / instalar jogos
 | Arquivo | O que é | Papel |
@@ -176,32 +187,36 @@ Estes são os `.elf` que você já baixou. Eles se dividem em 3 grupos: **base**
 ## 🔧 Ordem de instalação (fluxo completo)
 
 ```
-1. ElNino autoloader   → faz o JAILBREAK (via navegador do PS5 / host na rede)
-2. nexHEN-PS5.elf      → envie na PORTA 9020 (loader inicial do exploit)
-                         → a partir daqui o elfldr residente escuta na PORTA 9021
-3. kstuff-ng-fastrace  → envie na 9021   (só se for usar FPKG)
-4. shadowmountplus     → envie na 9021   (se for montar backups)
-5. ps5upload           → envie na 9021   (ferramenta de upload)
-6. web-file-mgr        → envie na 9021   (gerenciador de arquivos)
+PRIMEIRO (uma vez só):
+1. eymenhuda-elninoautoloader  → instala o ícone ElNino na home (não repetir)
+
+AUTOMÁTICO (na lista autoload.txt do autoloader, a cada toque no ícone):
+2. kstuff-ng-fastrace          → ESPERE ≥40000 ms (demora a ficar pronto)
+3. shadowmountplus             → só DEPOIS do kstuff pronto
+
+MANUAL (quando precisar, pelo Payload Manager da tela — sem ordem fixa):
+   ps5upload                   → ferramenta de upload
+   web-file-mgr                → gerenciador de arquivos
+   instaladores de emulador    → ex.: PS5SXPInstaller.elf
+
+NUNCA:
+   nexHEN                      → causa kernel panic. Não carregue.
 ```
 
-### Como enviar cada `.elf` (do PC / Raspberry Pi)
-```bash
-# 1º payload, logo após o jailbreak (loader do exploit, porta 9020):
-nc -w 3 <IP_DO_PS5> 9020 < nexHEN-PS5.elf
+> **Por que só `nc` não serve aqui:** sem nexHEN, o `elfldr` escuta só em `127.0.0.1:9021` (localhost do PS5). Quem carrega os `.elf` é a **página/autoloader** rodando no navegador do PS5, buscando cada arquivo (do cache ou do host `:8080`). Você não empurra da rede com `nc`.
 
-# os demais, com o nexHEN já rodando (elfldr residente, porta 9021):
-nc -w 3 <IP_DO_PS5> 9021 < kstuff-ng-fastrace.elf
-nc -w 3 <IP_DO_PS5> 9021 < shadowmountplus.elf
-nc -w 3 <IP_DO_PS5> 9021 < ps5upload-14.0.2.elf
-nc -w 3 <IP_DO_PS5> 9021 < web-file-mgr-v1.18.elf
+### A lista `autoload.txt` do autoloader (formato)
+Uma linha por payload; `!NNNN` = pausa em ms; `#` = comentário. O carregamento automático fica **enxuto**:
 ```
-> Depois que o **web-file-mgr** estiver rodando, abra `http://<IP_DO_PS5>:8888` no navegador e dá pra enviar/instalar o resto por ali, sem `nc`.
-> Se a **9021** travar ("locked" / recusar conexão), **espere alguns segundos** e reenvie.
+# só o essencial — o resto na mão
+kstuff-ng-fastrace.elf
+!40000
+shadowmountplus.elf
+```
 
 ### Só o que você precisa
-- **Só homebrew/emuladores?** Basta `elninoautoloader` + `nexHEN`. Pode pular kstuff/shadowmount/uploader.
-- **Rodar jogos (backups seus)?** Aí sim: `nexHEN` → `kstuff-ng-fastrace` → `shadowmountplus` (+ uploader/file-mgr pra transferir).
+- **Só homebrew/emuladores (sem FPKG)?** Basta instalar o **autoloader**. Pode pular kstuff/shadowmount.
+- **Rodar jogos (backups seus / FPKG)?** Autoloader → `kstuff-ng-fastrace` (≥40 s) → `shadowmountplus`. Uploader/file-mgr só pra transferir, na mão.
 
 ---
 
@@ -209,25 +224,25 @@ nc -w 3 <IP_DO_PS5> 9021 < web-file-mgr-v1.18.elf
 
 O jailbreak é **não-persistente**. **Toda vez que o PS5 desliga, reinicia ou entra em Rest mode**, perde tudo: volta ao estado de fábrica na memória.
 
-**O que refazer a cada boot:**
-1. Rodar o **ElNino de novo** (passos 4–5 do passo a passo) — o jailbreak em si.
-2. Reenviar o **nexHEN** (porta 9020).
-3. Reenviar os payloads que for usar (kstuff/shadowmount/etc.) na porta 9021.
+**O que refazer a cada boot (modo fácil, com o autoloader já instalado):**
+1. Ligue o PS5 e **abra o ícone ElNino** na home.
+2. Ele refaz o jailbreak e sobe **kstuff (≥40 s) → shadowmount** sozinho, pela `autoload.txt`.
+3. Só isso. **Não precisa de Pi, DNS, Guia do Usuário nem nexHEN.**
 
 **O que NÃO precisa refazer / baixar de novo:**
-- Os arquivos `.elf` ficam no seu PC/Raspberry — você só **reenvia**, não rebaixa.
-- Jogos já instalados/transferidos pro SSD do PS5 continuam lá; você só precisa **remontar** (reenviar shadowmount) e reativar o jailbreak pra eles abrirem.
-- O host do exploit pode ficar **sempre de pé** na rede.
+- O **autoloader** fica instalado (ícone na home) — você só **toca** nele.
+- Os apps/emuladores em `/data/homebrew/` continuam no SSD; o `shadowmountplus` só **remonta** a cada boot.
+- Jogos já transferidos pro SSD continuam lá.
 
 > 💡 Dica: **desative o Rest mode** (Configurações → Sistema → Economia de energia) pra não cair o jailbreak sem querer. E lembre: **não atualizar firmware**, nunca.
 
-> 💡 Automatize: um script no host que faz o jailbreak + dispara os `nc` na ordem deixa o "re-jailbreak" num clique. (Posso montar isso no seu Raspberry Pi.)
+> ⚠️ **Não tente automatizar com o servidor empurrando os payloads pela rede.** Sem nexHEN (que dá panic) isso não funciona direito e **buga o sistema**. O "automático" certo é a lista `autoload.txt` **dentro do autoloader**, rodando no próprio PS5.
 
 ---
 
 ## 🎮 Emuladores (homebrew) — o que são e como instalar
 
-São **apps caseiros** do PS5 pra rodar seus próprios jogos antigos. Pré-requisito: PS5 já com **jailbreak + nexHEN** (e o **kstuff-ng-fastrace** carregado, que vários exigem).
+São **apps caseiros** do PS5 pra rodar seus próprios jogos antigos. Pré-requisito: PS5 já com **jailbreak (autoloader) + `shadowmountplus`** carregado (e o **`kstuff-ng-fastrace`**, que vários exigem).
 
 ### O que você tem na pasta `EMULADORES/`
 | Pasta | O que é | Observação |
@@ -241,39 +256,52 @@ São **apps caseiros** do PS5 pra rodar seus próprios jogos antigos. Pré-requi
 Repare: emulador vem como **pasta de app** (`PPSA…`, com `eboot.bin`/`sce_sys`) **ou** como **instalador `.elf`**. O jeito muda conforme o formato.
 
 #### Caso A — pasta de app (SwanStation `PPSA98510`, PS3 `PPSA99303`)
-1. Com o **nexHEN** rodando, ligue o **FTP** dele (ou use `web-file-mgr` / `ps5upload`).
-   > A porta do FTP depende do HEN (etaHEN usa **2121**; confirme a do nexHEN na notificação que ele mostra). Dá pra conectar com FileZilla no PC.
-2. Copie a **pasta inteira** (ex.: `PPSA98510/`) para **`/data/homebrew/`** no PS5.
-3. Dê permissão **777** na pasta (alguns apps exigem — dá pra fazer pelo próprio `web-file-mgr`).
-4. O **ShadowMountPlus** detecta e o app aparece na **tela inicial** do PS5. Abra por lá.
+1. Rode **manualmente** o `web-file-mgr-v1.18.elf` pelo **Payload Manager** da tela (ele abre uma UI web no PS5, porta **8888**).
+   > Alternativa: `ps5upload` (também carregado na mão) pra enviar do PC/celular/navegador.
+2. Pela UI, copie a **pasta inteira** (ex.: `PPSA98510/`) para **`/data/homebrew/`** no PS5.
+3. Dê permissão **777** na pasta, se o app pedir (dá pra fazer no próprio `web-file-mgr`).
+4. Com o **`shadowmountplus`** carregado, o app é detectado e aparece na **tela inicial**. Abra por lá.
 5. Coloque seus jogos (dumps **seus**) na subpasta que o app usa (ex.: PSP em `PSP/GAME`; PS1 conforme o SwanStation pedir).
 
 #### Caso B — instalador `.elf` (PSP `PS5SXPInstaller.elf`)
-1. Com o **nexHEN** rodando, **envie o `.elf` na porta 9021** (ou escolha no **Payload Manager** da tela):
-   ```bash
-   nc -w 3 <IP_DO_PS5> 9021 < PS5SXPInstaller.elf
-   ```
+1. Rode o `PS5SXPInstaller.elf` **na mão**, pelo **Payload Manager** da tela (ele carrega localmente, no `127.0.0.1:9021`).
 2. Ele instala o emulador sozinho; depois aparece na **tela inicial**.
 
 #### Caso C — PS3 (`PPSA99303` + `PS3UPDAT.PUP`)
 1. Instale a pasta como no **Caso A**.
 2. Dentro do emulador, aponte/instale o **`PS3UPDAT.PUP`** (firmware oficial do PS3) — é **obrigatório** pra funcionar.
 
-> ⚠️ **Lembre do ciclo:** os apps instalados em `/data/` ficam no SSD, mas pra **abrir** eles o console precisa estar **jailbroken na sessão atual**. Depois de cada reboot: refaça o jailbreak + nexHEN (+ shadowmount) e os emuladores voltam a abrir.
+> ⚠️ **Lembre do ciclo:** os apps instalados em `/data/` ficam no SSD, mas pra **abrir** eles o console precisa estar **jailbroken na sessão atual**. Depois de cada reboot: toque no **ícone ElNino** (que sobe kstuff + shadowmount) e os emuladores voltam a abrir.
+
+---
+
+## 🏬 Lojas — instalação **manual** (método genérico)
+
+> **Importante:** este projeto **não distribui lojas** e o servidor **não semeia nada** no seu PS5. Você baixa a loja que quiser **do projeto dela** e instala na mão. Prefira **homebrew/emuladores** e **backups dos jogos que você possui**.
+
+Uma "loja" no PS5 normalmente vem como uma **pasta de app** (`PPSA…`, com `eboot.bin`/`sce_sys`). O jeito de instalar é o mesmo pra qualquer uma:
+
+1. Com o PS5 jailbroken (ícone **ElNino**) e o **`shadowmountplus`** carregado, rode **na mão** o `web-file-mgr` (ou `ps5upload`) pelo **Payload Manager** da tela.
+2. Pela UI dele, copie a **pasta da loja** (ex.: `PPSA#####/`) para **`/data/homebrew/`** no PS5.
+3. Dê permissão **777** na pasta, se o app pedir.
+4. O `shadowmountplus` detecta e a loja aparece na **tela inicial**. Abra por lá.
+5. A cada reboot: toque no ícone **ElNino** (sobe kstuff + shadowmount) e a loja volta a aparecer.
+
+> 💡 Onde pegar a loja: na **página oficial do projeto** (GitHub do autor) ou na comunidade **r/ps5homebrew**. Confira a fonte antes de instalar.
 
 ---
 
 ## O que dá pra fazer depois
 
-- Homebrew e apps da comunidade (via app loader do nexHEN).
+- Homebrew e apps da comunidade (abertos pelo `shadowmountplus`, na home).
 - Emuladores (retro).
 - Backups dos jogos **que você possui**.
-- Servidor FTP para gerenciar arquivos.
+- Gerenciar arquivos (via `web-file-mgr` / `ps5upload`, carregados na mão).
 - Linux / experimentos (dependendo do estado da chain).
 
 ### ⚠️ Limitações reais no 14.x (importante)
-- **kstuff ainda não funciona em 14.x.** Isso afeta sobretudo rodar **PS4 FPKG** e outros recursos que dependem dele — podem estar indisponíveis mesmo com o jailbreak funcionando.
-- **nexHEN v1.50** tem pendências conhecidas em **Rest mode** e **DLC**.
+- O **kstuff oficial** não vai além do 13.60 — por isso usamos o **`kstuff-ng-fastrace`** (fork que **funciona** no 14.x) pra PS4 FPKG. É ele, e **não** o nexHEN, que destrava isso.
+- **nexHEN** é instável aqui (**kernel panic**) — fora do fluxo.
 - O jailbreak em si é instável no 14.x (várias tentativas). Nada de atualizar "pra ver se melhora" — você perde a janela.
 
 ---
@@ -286,11 +314,10 @@ A cena muda rápido — confie na **fonte viva**, não neste md:
 - [eymenhuda/elnino — PS5 Jailbreak 14.00…14.23…14.42 (GitHub)](https://github.com/eymenhuda/elnino) · host: https://eymenhuda.github.io/elnino/
 - [amrly02/elnino-autoloader — cacheia e roda ElNino offline em 14.00–14.42 (GitHub)](https://github.com/amrly02/elnino-autoloader)
 
-**Enabler e loader de payloads:**
-- [nexHEN v1.50 chega ao 14.42 — Notebookcheck (notícia)](https://www.notebookcheck.net/PS5-jailbreak-reaches-Sony-s-latest-14-42-firmware-as-nexHEN-v1-50-adds-full-support.1490365.0.html)
-- [ps5-payload-dev/elfldr — ELF loader, aceita payloads na porta 9021 (GitHub)](https://github.com/ps5-payload-dev/elfldr)
-- [etaHEN — AIO HEN payload (GitHub)](https://github.com/etaHEN/etaHEN) · [etaHEN 2.5B experimental 14.00/14.10 (GitHub)](https://github.com/GronedWaffel/etahen-11.00-13.60/releases/tag/v2.5B-14x-experimental.1)
-- [etaHEN — setup, serviços e portas (PS5 Wiki / glitchmod)](https://glitchmod.com/wiki/page/ps5-etahen)
+**Loader de payloads (e nota sobre enablers):**
+- [ps5-payload-dev/elfldr — ELF loader, carrega payloads no `127.0.0.1:9021` (GitHub)](https://github.com/ps5-payload-dev/elfldr)
+- ⚠️ **nexHEN:** existe (v1.50 cobre 14.00–14.42), mas aqui **dá kernel panic com frequência** — **fora do fluxo**. O caminho recomendado é **autoloader + kstuff-ng-fastrace + shadowmountplus**, sem enabler residente.
+- [etaHEN — AIO HEN payload (GitHub)](https://github.com/etaHEN/etaHEN) — oficial **não** cobre 14.x; build experimental só 14.00/14.10.
 - [Fix: PS5 payload injection crashes & kernel panic (gaminglikeaboss)](https://gaminglikeaboss.com/guides/ps5-payload-injection-fix-kernel-panic/)
 
 **Panorama / status geral:**
@@ -305,10 +332,10 @@ A cena muda rápido — confie na **fonte viva**, não neste md:
 ## Fontes conflitantes — fique atento
 
 - O **14.23 está listado explicitamente** no repo do ElNino — esse ponto é sólido. O que ainda é "fresco" (dez/2026) é a maturidade: ElNino pode exigir várias tentativas.
-- **Enabler:** use **nexHEN** (14.00–14.42). O **etaHEN** oficial não cobre 14.x; a build experimental dele só aceita 14.00/14.10 e **sem kstuff** (sem PS4 FPKG).
+- **Enabler:** **evite o nexHEN** (dá kernel panic). O fluxo testado aqui é **autoloader → kstuff-ng-fastrace (≥40 s) → shadowmountplus**, sem enabler residente. O **etaHEN** oficial não cobre 14.x.
 - Sony lançou o **14.42 em 15/dez/2026** (só correções de segurança) — e ele também já caiu, então não há pressa pra atualizar: **não atualize**.
-- Fontes são majoritariamente **comunidade/notícia**, não Sony. Antes de executar, **leia os READMEs do ElNino e do nexHEN** pra pegar os arquivos e a ordem exata.
+- Fontes são majoritariamente **comunidade/notícia**, não Sony. Antes de executar, **leia os READMEs do ElNino e do autoloader** pra pegar os arquivos e a ordem exata.
 
 ---
 
-*Gerado/revisado em 2026-12-29 com pesquisa. O estado da cena muda em dias — confirme nos repositórios antes de rodar.*
+*Gerado/revisado em 2026-12-30 com pesquisa. O estado da cena muda em dias — confirme nos repositórios antes de rodar.*

@@ -1,7 +1,9 @@
 #!/usr/bin/env node
-// elnino-all.js — orquestrador cross-platform (Windows/macOS/Linux). Sobe os 4
-// componentes como processos Node filhos; se um cair, encerra todos e sai
-// (code 1) para o launcher/serviço reiniciar o conjunto.
+// elnino-all.js — orquestrador cross-platform (Windows/macOS/Linux). Sobe só o
+// necessário para instalar o autoloader (1ª vez): host (DNS+página) e o
+// servidor HTTP que serve o autoloader .elf. NÃO empurra payloads nem semeia
+// lojas (bugava e distribuía conteúdo indevido) — instalação é manual, via
+// links do tutorial. Se um componente cair, encerra todos e sai (code 1).
 const { spawn } = require('child_process');
 const path = require('path');
 const fs = require('fs');
@@ -33,8 +35,8 @@ const node = process.execPath;
 const specs = [
   ['host', [path.join(HERE, 'host.js'), '--ip', IP, '--upstream', UPSTREAM, '--log', path.join(ROOT, 'host.log')]],
   ['payloads', [path.join(HERE, 'serve-payloads.js'), '--ip', IP, '--port', '8080', '--root', path.join(ROOT, 'payloads')]],
-  ['sender', [path.join(HERE, 'sender.js')]],
-  ['seeder', [path.join(HERE, 'seeder.js')]],
+  // sender (push de payloads) e seeder (seed de lojas) removidos de propósito —
+  // bugavam e distribuíam conteúdo indevido. Instalação é manual, via links.
 ];
 
 const kids = [];

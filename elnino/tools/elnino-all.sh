@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# elnino-all.sh — um único processo que sobe TUDO:
+# elnino-all.sh — um único processo que sobe só o necessário para instalar
+# o autoloader (1ª vez). NÃO empurra payloads nem semeia lojas: cada um
+# instala manualmente pelos links do tutorial (ver jailbreak-ps5-14.23.md).
 #   1) host.js        DNS (:53) + página do exploit em HTTPS (:443)
-#   2) serve-payloads  servidor HTTP dos payloads (:8080)
-#   3) send-payloads   envia os payloads na ordem segura (loader :9021)
-#   4) seed-stores     copia lojas/imagens pro /data do PS5 (FTP :2121)
+#   2) serve-payloads  servidor HTTP que serve só o autoloader .elf (:8080)
 # Se qualquer um morrer, o script encerra todos e sai; o systemd (Restart=always)
 # reinicia o conjunto.
 set -u
@@ -30,8 +30,9 @@ echo "[elnino-all] ip=$IP upstream=$UPSTREAM subnet=$ELNINO_SUBNET.0/24 lojas=$E
 
 "$NODE" "$HERE/host.js" --ip "$IP" --upstream "$UPSTREAM" --log "$ROOT/host.log" &  pids+=($!)
 "$NODE" "$HERE/serve-payloads.js" --ip "$IP" --port 8080 --root "$ROOT/payloads" & pids+=($!)
-bash "$HERE/send-payloads.sh" &  pids+=($!)
-bash "$HERE/seed-stores-loop.sh" & pids+=($!)
+# NOTA: envio automático de payloads (send-payloads.sh) e seed de lojas
+# (seed-stores-loop.sh) foram REMOVIDOS de propósito — bugavam o sistema e
+# distribuíam conteúdo que não devemos. Instalação é manual, via links.
 
 # Espera o primeiro componente terminar (falha) e então encerra tudo.
 wait -n
