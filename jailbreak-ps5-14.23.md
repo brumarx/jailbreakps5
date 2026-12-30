@@ -411,6 +411,33 @@ Alguns jogos não têm português (ou nem inglês); a comunidade faz **patches d
 
 ---
 
+## 💽 Espaço / rodar do HD externo em exFAT (sem encher o interno)
+
+Se o **SSD interno está cheio**, o truque é **não instalar** os jogos — e sim **montá-los do HD externo**. O `shadowmountplus` roda o backup **direto do externo**, sem copiar nada pro interno.
+
+### Por que "infla quase 2×" ao instalar `.pkg`
+O `.pkg` é **comprimido**; instalar **descomprime** pro tamanho cheio. Se o `.pkg` e a instalação ficam **no mesmo disco**, você precisa de quase **2× o tamanho do jogo** de espaço livre. Solução: deixe o `.pkg` **no externo** — ou melhor, **monte em vez de instalar**.
+
+### Formatar o HD externo em exFAT
+**Por que exFAT?** O FAT32 não aceita arquivo maior que **4 GB** (jogo passa disso); o exFAT não tem esse limite.
+- **Windows:** botão direito no drive → **Formatar** → sistema de arquivos **exFAT** → unidade de alocação **padrão**. *(apaga tudo)*
+- **Mac:** Utilitário de Disco → **Apagar** → formato **ExFAT**.
+- **Linux:** `sudo mkfs.exfat /dev/sdX1` (ou GParted).
+
+### Pôr o jogo e montar (rodar do externo)
+1. Na **raiz** do HD (pelo PC), crie a pasta **`etaHEN/games/`** (no PS5 vira `/mnt/usb0/etaHEN/games/`).
+2. Coloque o backup lá, em um destes formatos:
+   - **dump em pasta** (`CUSA#####/` com os arquivos) — mais simples;
+   - **`.ffpkg`** (imagem única, formato preferido);
+   - **`.exfat`** (imagem no container exFAT).
+   - Caminho fora do padrão? Liste em **`/data/shadowmount/manual.lst`**.
+3. Espete o HD no PS5 com **kstuff + shadowmount** carregados → ele **detecta, monta e o jogo aparece na tela inicial**, rodando **do externo**. Nada vai pro SSD interno.
+
+> 💡 Jogos de **PS4** também rodam do externo (o "PS4 mount"), e **ROMs de emulador** também podem ficar no HD externo.
+> 👉 Regra pro SSD cheio: **não instale `.pkg` no interno** — guarde os jogos como backup no **externo exFAT** e deixe o **shadowmount montar**.
+
+---
+
 ## 💾 Guardar (backup) os saves dos seus jogos
 
 Seus **saves** (progresso) são preciosos — e no PS5 **de fábrica você não consegue copiar save de jogo de PS5 pro pendrive** (só nuvem do PS Plus). Com o jailbreak, dá pra **exportar os saves pro USB/PC** usando homebrew. **Faça backup antes** de aplicar update/tradução/patch (que podem corromper o save).
@@ -434,6 +461,25 @@ Rode **na mão** (pelo Payload Manager), com o jailbreak ativo:
 
 > ⚠️ **Ordem importa:** restaurar save **depois** do jailbreak pode, em alguns casos, **reiniciar o console e derrubar o jailbreak**. Faça o backup/restore **logo que ligar** (jailbreak fresco), antes de carregar um monte de coisa.
 > 💡 Guarde os backups em lugar seguro (o próprio HD externo exFAT, ou copie pro PC). Assim, se precisar reinstalar um jogo, seu progresso volta.
+
+---
+
+## 🎛️ Cheats e patches de jogo (`.mc4`)
+
+Arquivos **`.mc4`** são **cheats/patches** — não são jogo nem payload. É o formato de cheat da cena (GoldHEN/etaHEN): por dentro é criptografado, e contém **edições de memória** (cada cheat tem "ligado/desligado"). Servem, por exemplo, pra **destravar FPS** ou alternar **modo qualidade/desempenho**.
+
+### Lendo o nome do arquivo
+`PPSA38500_01.003.001_modo_qualidade_v2.mc4`:
+- **`PPSA38500`** = title ID do **jogo** · **`01.003.001`** = **versão do jogo** · **`modo_qualidade`/`modo_desempenho`** = o que faz · **`v2`** = versão do patch.
+
+### Como usar (geral)
+1. Jogo instalado/montado + jailbreak ativo.
+2. Rode **na mão** um **payload de cheats** (ex.: **CheatRunner** / **Prospero Manager**, ou o menu de cheats do HEN).
+3. Copie o `.mc4` pra **pasta de cheats** desse tool (pela rede, via `web-file-mgr`) — veja o caminho no README do tool.
+4. Abra o jogo, chame o **menu de cheats** e **ative** o patch (qualidade ou desempenho).
+
+> ⚠️ **A versão tem que bater:** o patch é feito pra uma **versão exata** do jogo (`01.003.001` aqui). Se o jogo estiver em outra versão, os offsets mudam e **não funciona / pode travar**.
+> ⚠️ É modificação na **sua** cópia do jogo — use só no que é seu. Cada `.mc4` só serve pro **jogo (title ID) específico** dele.
 
 ---
 
