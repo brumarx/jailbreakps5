@@ -116,7 +116,8 @@ Você precisa servir a página do exploit. Duas opções:
 - **Host local (recomendado)** — roda na sua rede, sem depender de internet nem PSN.
   - Dá pra usar o próprio **Raspberry Pi** deste projeto (`/home/brmx/ps5`) como servidor na LAN.
   - Basta servir os arquivos estáticos da chain (ex.: `python3 -m http.server 8080` ou um servidor Node simples na pasta do exploit).
-- **Host online** — página pública da comunidade (GitHub Pages). Mais simples, menos confiável.
+- **DNS público da cena (atalho, por sua conta e risco)** — existem servidores de DNS públicos da comunidade que já servem o exploit; um que circula é **`151.80.59.238`** (você coloca esse IP como DNS primário no PS5, sem montar nada).
+  > ⚠️ **Entenda o risco:** apontar o DNS do seu PS5 pra um servidor de terceiros dá a **ele** o controle do que o console resolve — ele decide qual página/payload o PS5 recebe. Pode sair do ar, mudar de dono ou servir algo diferente a qualquer momento. **Use só se souber o que está fazendo.** O ideal é **sempre montar o seu próprio servidor de DNS** (o Raspberry Pi deste projeto), que fica sob seu controle e ainda bloqueia a PSN/updates.
 
 ### 4. Aponte o PS5 para o host — NAS TELAS DO PS5
 O PS5 **não tem navegador** visível. O truque é enganar o **"Guia do usuário"** (ou "Manual do usuário" — muda conforme a região; que por dentro é um navegador escondido) pra abrir a página do exploit, usando o **DNS**.
