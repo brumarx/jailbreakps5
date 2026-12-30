@@ -344,8 +344,10 @@ Uma "loja" no PS5 normalmente vem como uma **pasta de app** (`PPSA…`, com `ebo
 
 > 🗑️ **Posso apagar os arquivos depois de instalar?** Depende do que é:
 > - **A pasta `PPSA…` dentro de `/data/homebrew/` → NÃO apague.** Ela *é* o app/loja instalado (o `shadowmountplus` lê ela a cada boot). Apagar = **desinstalar** (o ícone some).
-> - **O arquivo que você baixou pra instalar** (`.zip`/`.7z`, ou a pasta no PC/USB/downloads de onde você copiou) → **pode apagar** depois que a loja já abre. Serve só de instalador; libera espaço.
+> - **O arquivo instalador** (`.pkg`/`.zip`/`.7z` que você baixou pra instalar) → **o instalador normalmente NÃO é apagado sozinho.** A maioria dos instaladores do PS5 grava o jogo/app no lugar dele e **deixa o instalador intacto** ocupando espaço. Algumas lojas têm a opção **"apagar após instalar"** ou **perguntam** — se perguntou e você disse sim, tudo bem (o jogo já está instalado em outro lugar). Caso contrário: confirme que o app **abre** e depois **apague o instalador na mão** pelo `web-file-mgr`.
 > - **`.pkg` de jogo (FPKG)** → ver a seção de `.pkg`: o `.pkg` "infla" na instalação e instala o jogo pra outro lugar; depois de instalado o `.pkg` **pode apagar** (é só o instalador).
+>
+> ⚠️ **Não ponha o instalador dentro da pasta do app** (`/data/homebrew/PPSA…/`). Se fizer, ao limpar apague **só o arquivo instalador** que você colocou — **nunca** os outros arquivos da pasta (`eboot.bin`, `sce_sys/`…), que são o app/loja em si. Melhor guardar instaladores **fora** de `/data/homebrew/` (num USB ou numa pasta tipo `/data/pkg/`).
 
 ### Lojas de **homebrew** legítimas (exemplos)
 Estas são catálogos de **apps caseiros / emuladores** — não de jogos piratas:
