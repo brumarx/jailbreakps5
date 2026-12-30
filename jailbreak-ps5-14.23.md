@@ -316,9 +316,11 @@ Uma "loja" no PS5 normalmente vem como uma **pasta de app** (`PPSA…`, com `ebo
 Estas são catálogos de **apps caseiros / emuladores** — não de jogos piratas:
 
 - **ProsperoStore** (`PPSA99000`) — loja nativa de homebrew pro PS5, de código aberto (GPL-3.0), com catálogo assinado em `prosperostore.net`. Projeto: [github.com/darkxex/ProsperoStore](https://github.com/darkxex/ProsperoStore). Instala pelo método genérico acima (precisa de `shadowmountplus` + elfldr na `9021`, que você já tem).
+- **RecompStore** (`PPSA92000`) — loja grátis de homebrew (GPL-3.0) que instala **ports recompilados**, emuladores, apps e ferramentas direto do console. Modelo **"bring your own disc"**: o port é só o "motor" — **você fornece a imagem do jogo que possui legalmente**. Site `recompstore.com`, projeto [github.com/elripalda/RecompStore](https://github.com/elripalda/RecompStore).
 - **Solanum** — catálogo de homebrew/emuladores. Pegue na página oficial do projeto / r/ps5homebrew.
 
-> ⚠️ **Segurança:** a própria ProsperoStore avisa que o app pode ter **acesso total ao console** (ler/gravar fora da própria pasta). **Instale só se confiar no autor**, e use a loja pra **apps/homebrew** — nenhuma loja te autoriza a piratear jogos.
+> ⚠️ **Segurança:** essas lojas avisam que o app pode ter **acesso total ao console** (ler/gravar fora da própria pasta). **Instale só se confiar no autor.**
+> ⚖️ **Nota legal (recomps):** um port recompilado de um jogo comercial é **zona cinzenta** e varia por projeto/país. Use só com **jogos que você possui** (o próprio disco/imagem) — nenhuma loja te autoriza a baixar jogo pirata.
 
 ---
 
